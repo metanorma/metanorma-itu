@@ -1359,7 +1359,7 @@ DEPENDENCIES
   openssl
   pubid (~> 2.0)
   rake (~> 13.0)
-  relaton (~> 3.0)
+  relaton (~> 3.1.8)
   rspec (~> 3.6)
   rubocop (~> 1)
   rubocop-performance

@@ -20,6 +20,114 @@
 			<xsl:for-each select="xalan:nodeset($current_document)">
 				<mnx:doc num="{$num}">
 
+					<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+					<xsl:copy-of select="$contextNode"/>
+
+					<metanorma_bibdata>
+						<xsl:copy-of select="/mn:metanorma/mn:bibdata"/>
+					</metanorma_bibdata>
+
+					<xsl:variable name="docidentifier_ITU" select="$contextNode/mn:docidentifier[@type = 'ITU']"/>
+					<docidentifier_ITU><xsl:value-of select="$docidentifier_ITU"/></docidentifier_ITU>
+
+					<xsl:variable name="docname">
+						<xsl:value-of select="substring-before($docidentifier_ITU, ' ')"/>
+						<xsl:text> </xsl:text>
+						<xsl:value-of select="substring-after($docidentifier_ITU, ' ')"/>
+						<xsl:text> </xsl:text>
+					</xsl:variable>
+					<docname><xsl:value-of select="$docname"/></docname>
+
+					<xsl:variable name="date_published" select="$contextNode/mn:date[@type = 'published']/mn:on"/>
+					<date_published><xsl:value-of select="$date_published"/></date_published>
+
+					<xsl:variable name="docdate">
+						<xsl:call-template name="formatDate">
+							<xsl:with-param name="date" select="$date_published"/>
+						</xsl:call-template>
+					</xsl:variable>
+
+					<xsl:variable name="doctype"><xsl:call-template name="getDoctype"/></xsl:variable>
+					<doctype><xsl:value-of select="$doctype"/></doctype>
+
+					<xsl:variable name="doctypeTitle"><xsl:call-template name="getDoctypeTitle"/></xsl:variable>
+					<doctypeTitle><xsl:value-of select="$doctypeTitle"/></doctypeTitle>
+
+					<xsl:variable name="docnumber" select="normalize-space($contextNode/mn:docnumber)"/>
+					<docnumber><xsl:value-of select="$docnumber"/></docnumber>
+
+					<xsl:variable name="structuredidentifier_docnumber" select="normalize-space($contextNode/mn:ext/mn:structuredidentifier/mn:docnumber)"/>
+					<structuredidentifier_docnumber><xsl:value-of select="$structuredidentifier_docnumber"/></structuredidentifier_docnumber>
+
+					<xsl:variable name="stage" select="$contextNode/mn:status/mn:stage"/>
+					<stage><xsl:value-of select="$stage"/></stage>
+
+					<xsl:variable name="TDnumber" select="normalize-space($contextNode/mn:docidentifier[@type = 'ITU-TemporaryDocument'])"/>
+					<TDnumber><xsl:value-of select="$TDnumber"/></TDnumber>
+
+					<xsl:variable name="provisionalIdentifier" select="normalize-space($contextNode/mn:docidentifier[@type = 'ITU-provisional'])"/>
+					<provisionalIdentifier><xsl:value-of select="$provisionalIdentifier"/></provisionalIdentifier>
+
+					<xsl:variable name="xSTR-ACRONYM">
+						<xsl:variable name="x" select="$contextNode/mn:series[@type = 'main']/mn:title[@type = 'abbrev']"/>
+						<xsl:variable name="acronym" select="$docnumber"/>
+						<xsl:value-of select="concat($x,'STR-', $acronym)"/>
+					</xsl:variable>
+
+					<xsl:variable name="footer-text">
+						<xsl:variable name="additionalIdentifiers_">
+							<xsl:if test="$TDnumber != ''">/<xsl:value-of select="$TDnumber"/></xsl:if>
+							<xsl:if test="$provisionalIdentifier != ''">/<xsl:value-of select="$provisionalIdentifier"/></xsl:if>
+						</xsl:variable>
+						<xsl:variable name="additionalIdentifiers" select="normalize-space($additionalIdentifiers_)"/>
+						<xsl:choose>
+							<xsl:when test="$doctype = 'technical-report' or $doctype = 'technical-paper'">
+								<xsl:variable name="date_">
+									<xsl:value-of select="$contextNode/mn:version/mn:revision-date"/>
+									<xsl:if test="normalize-space($contextNode/mn:version/mn:revision-date) = ''">
+										<xsl:value-of select="$date_published"/>
+									</xsl:if>
+								</xsl:variable>
+								<xsl:variable name="date" select="concat('(',substring($date_,1,7), ')')"/>
+								<xsl:value-of select="concat($xSTR-ACRONYM, $additionalIdentifiers, ' ', $date)"/>
+							</xsl:when>
+							<xsl:when test="$doctype = 'implementers-guide'">
+								<xsl:value-of select="$contextNode/mn:ext/mn:doctype[@language = $lang]"/>
+								<xsl:value-of select="$additionalIdentifiers"/>
+								<xsl:text> for </xsl:text>
+								<xsl:value-of select="$contextNode/mn:docidentifier[@type='ITU-Recommendation']"/>
+								<xsl:text> </xsl:text>
+								<xsl:variable name="date" select="concat('(',substring($date_published,1,7), ')')"/>
+								<xsl:value-of select="$date"/>
+							</xsl:when>
+							<xsl:when test="$doctype = 'resolution'">
+								<!-- WTSA-16 – Resolution 1  -->
+								<xsl:value-of select="$contextNode/mn:ext/mn:meeting/@acronym"/>
+								<xsl:text> – </xsl:text>
+								<xsl:value-of select="$doctypeTitle"/>
+								<xsl:value-of select="$additionalIdentifiers"/>
+								<xsl:text> </xsl:text>
+								<xsl:value-of select="$structuredidentifier_docnumber"/>
+							</xsl:when>
+							<xsl:when test="$doctype = 'recommendation-supplement'">
+								<xsl:value-of select="$contextNode/mn:docidentifier[@type = 'ITU-Supplement-Short']"/>
+								<xsl:value-of select="$additionalIdentifiers"/>
+								<xsl:text> </xsl:text>
+								<xsl:value-of select="$docdate"/>
+							</xsl:when>
+							<xsl:when test="$doctype = 'service-publication'">
+								<xsl:value-of select="$contextNode/mn:docidentifier[@type = 'ITU-lang']"/>
+								<xsl:value-of select="$additionalIdentifiers"/>
+							</xsl:when>
+							<xsl:otherwise>
+								<!-- Rec. ITU-T G.650.1 (03/2018) -->
+								<xsl:variable name="footerprefix" select="'Rec. '"/>
+								<xsl:value-of select="concat($footerprefix, $docname, $additionalIdentifiers, ' ', $docdate)"/>
+							</xsl:otherwise>
+						</xsl:choose>
+					</xsl:variable>
+					<footer-text><xsl:value-of select="$footer-text"/></footer-text>
+
 				</mnx:doc>
 			</xsl:for-each>
 		</xsl:for-each>
@@ -274,96 +382,25 @@
 			<xsl:for-each select="xalan:nodeset($updated_xml)//mn:metanorma">
 				<xsl:variable name="num"><xsl:number level="any" count="mn:metanorma"/></xsl:variable>
 
+				<xsl:variable name="setVariable" select="java:org.metanorma.fop.global.Variables.setVariable('num', $num)"/>
+
 				<xsl:variable name="current_document">
 					<xsl:copy-of select="."/>
 				</xsl:variable>
 
 				<xsl:for-each select="xalan:nodeset($current_document)">
 
-					<xsl:variable name="docidentifier_ITU" select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'ITU']"/>
+					<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
 
-					<xsl:variable name="docname">
-						<xsl:value-of select="substring-before($docidentifier_ITU, ' ')"/>
-						<xsl:text> </xsl:text>
-						<xsl:value-of select="substring-after($docidentifier_ITU, ' ')"/>
-						<xsl:text> </xsl:text>
-					</xsl:variable>
+					<xsl:variable name="docidentifier_ITU" select="$variables/mnx:doc[@num = $num]/docidentifier_ITU"/>
 
-					<xsl:variable name="date_published"><xsl:call-template name="get_date_published"/></xsl:variable>
-					<xsl:variable name="docdate">
-						<xsl:call-template name="formatDate">
-							<xsl:with-param name="date" select="$date_published"/>
-						</xsl:call-template>
-					</xsl:variable>
+					<xsl:variable name="docname" select="$variables/mnx:doc[@num = $num]/docname"/>
 
-					<xsl:variable name="doctype"><xsl:call-template name="getDoctype"/></xsl:variable>
+					<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
+					<xsl:variable name="doctypeTitle" select="$variables/mnx:doc[@num = $num]/doctypeTitle"/>
+					<xsl:variable name="TDnumber" select="$variables/mnx:doc[@num = $num]/TDnumber"/>
 
-					<xsl:variable name="docnumber"><xsl:call-template name="get_docnumber"/></xsl:variable>
-
-					<xsl:variable name="xSTR-ACRONYM">
-						<xsl:variable name="x" select="/mn:metanorma/mn:bibdata/mn:series[@type = 'main']/mn:title[@type = 'abbrev']"/>
-						<xsl:variable name="acronym" select="$docnumber"/>
-						<xsl:value-of select="concat($x,'STR-', $acronym)"/>
-					</xsl:variable>
-
-					<xsl:variable name="doctypeTitle"><xsl:call-template name="getDoctypeTitle"/></xsl:variable>
-
-					<xsl:variable name="TDnumber"><xsl:call-template name="get_TDnumber"/></xsl:variable>
-					<xsl:variable name="provisionalIdentifier"><xsl:call-template name="get_provisionalIdentifier"/></xsl:variable>
-
-					<xsl:variable name="footer-text">
-						<xsl:variable name="additionalIdentifiers_">
-							<xsl:if test="$TDnumber != ''">/<xsl:value-of select="$TDnumber"/></xsl:if>
-							<xsl:if test="$provisionalIdentifier != ''">/<xsl:value-of select="$provisionalIdentifier"/></xsl:if>
-						</xsl:variable>
-						<xsl:variable name="additionalIdentifiers" select="normalize-space($additionalIdentifiers_)"/>
-						<xsl:choose>
-							<xsl:when test="$doctype = 'technical-report' or $doctype = 'technical-paper'">
-								<xsl:variable name="date_">
-									<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:version/mn:revision-date"/>
-									<xsl:if test="not(/mn:metanorma/mn:bibdata/mn:version/mn:revision-date)"/>
-									<xsl:value-of select="$date_published"/>
-								</xsl:variable>
-								<xsl:variable name="date" select="concat('(',substring($date_,1,7), ')')"/>
-								<xsl:value-of select="concat($xSTR-ACRONYM, $additionalIdentifiers, ' ', $date)"/>
-							</xsl:when>
-							<xsl:when test="$doctype = 'implementers-guide'">
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:doctype[@language = $lang]"/>
-								<xsl:value-of select="$additionalIdentifiers"/>
-								<xsl:text> for </xsl:text>
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type='ITU-Recommendation']"/>
-								<xsl:text> </xsl:text>
-								<xsl:variable name="date" select="concat('(',substring($date_published,1,7), ')')"/>
-								<xsl:value-of select="$date"/>
-							</xsl:when>
-							<xsl:when test="$doctype = 'resolution'">
-								<!-- WTSA-16 – Resolution 1  -->
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:meeting/@acronym"/>
-								<xsl:text> – </xsl:text>
-								<xsl:value-of select="$doctypeTitle"/>
-								<xsl:value-of select="$additionalIdentifiers"/>
-								<xsl:text> </xsl:text>
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:docnumber"/>
-							</xsl:when>
-							<xsl:when test="$doctype = 'recommendation-supplement'">
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'ITU-Supplement-Short']"/>
-								<xsl:value-of select="$additionalIdentifiers"/>
-								<xsl:text> </xsl:text>
-								<xsl:value-of select="$docdate"/>
-							</xsl:when>
-							<xsl:when test="$doctype = 'service-publication'">
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'ITU-lang']"/>
-								<xsl:value-of select="$additionalIdentifiers"/>
-							</xsl:when>
-							<xsl:otherwise>
-								<!-- Rec. ITU-T G.650.1 (03/2018) -->
-								<xsl:variable name="footerprefix" select="'Rec. '"/>
-								<xsl:value-of select="concat($footerprefix, $docname, $additionalIdentifiers, ' ', $docdate)"/>
-							</xsl:otherwise>
-						</xsl:choose>
-					</xsl:variable>
-
-					<xsl:variable name="i18n_keywords"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">keywords</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
+					<xsl:variable name="i18n_keywords"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">keywords</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
 
 					<xsl:call-template name="cover-pages">
 						<xsl:with-param name="num" select="$num"/>
@@ -398,10 +435,7 @@
 									<xsl:with-param name="doctype" select="$doctype"/>
 								</xsl:call-template>
 
-								<xsl:call-template name="insertHeaderFooter">
-									<xsl:with-param name="doctype" select="$doctype"/>
-									<xsl:with-param name="footer-text" select="$footer-text"/>
-								</xsl:call-template>
+								<xsl:call-template name="insertHeaderFooter"/>
 
 								<fo:flow flow-name="xsl-region-body">
 
@@ -409,7 +443,7 @@
 										<!-- From: https://github.com/metanorma/metanorma-itu/issues/730#issuecomment-3576320261
 											we removed keywords Metadata field from the cover page of Cs and TDs since the start of the precious study period. It no longer figures in the C and TD template file.
 											Keywords continue to be mandatory in the text of Recs and Suppls and Tech Papers / Reports. -->
-										<xsl:if test="/mn:metanorma/mn:bibdata/mn:keyword">
+										<xsl:if test="normalize-space($contextNode/mn:keyword) != ''">
 											<xsl:choose>
 												<xsl:when test="$doctype = 'contribution'">false</xsl:when>
 												<xsl:when test="$TDnumber != ''">false</xsl:when>
@@ -427,7 +461,7 @@
 													<xsl:when test="$doctype = 'implementers-guide'"/>
 													<xsl:when test="$doctype = 'recommendation-supplement'">
 														<fo:block>
-															<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'ITU-Supplement-Internal']"/>
+															<xsl:value-of select="$contextNode/mn:docidentifier[@type = 'ITU-Supplement-Internal']"/>
 														</fo:block>
 													</xsl:when>
 													<xsl:when test="$doctype = 'service-publication'"/>
@@ -444,7 +478,7 @@
 														<xsl:attribute name="margin-top">0pt</xsl:attribute>
 														<xsl:attribute name="margin-bottom">0pt</xsl:attribute>
 													</xsl:if>
-													<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and @language = $lang]"/>
+													<xsl:value-of select="$contextNode/mn:title[@type = 'main' and @language = $lang]"/>
 												</fo:block>
 											</fo:block-container>
 										</xsl:if>
@@ -513,10 +547,7 @@
 
 								<xsl:call-template name="insertFootnoteSeparatorCommon"/>
 
-								<xsl:call-template name="insertHeaderFooter">
-									<xsl:with-param name="doctype" select="$doctype"/>
-									<xsl:with-param name="footer-text" select="$footer-text"/>
-								</xsl:call-template>
+								<xsl:call-template name="insertHeaderFooter"/>
 
 								<fo:flow flow-name="xsl-region-body">
 
@@ -609,35 +640,23 @@
 		</fo:root>
 	</xsl:template>
 
-	<xsl:template name="get_docnumber">
-		<xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:docnumber)"/>
-	</xsl:template>
-
-	<xsl:template name="get_date_published">
-		<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
-	</xsl:template>
-
-	<xsl:template name="get_provisionalIdentifier">
-		<xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'ITU-provisional'])"/>
-	</xsl:template>
-
-	<xsl:template name="get_TDnumber">
-		<xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'ITU-TemporaryDocument'])"/>
-	</xsl:template>
-
 	<xsl:template name="cover-page">
 		<xsl:param name="num"/>
 
-		<xsl:variable name="doctype"><xsl:call-template name="getDoctype"/></xsl:variable>
-		<xsl:variable name="doctypeTitle"><xsl:call-template name="getDoctypeTitle"/></xsl:variable>
-		<xsl:variable name="docnumber"><xsl:call-template name="get_docnumber"/></xsl:variable>
-		<xsl:variable name="date_published"><xsl:call-template name="get_date_published"/></xsl:variable>
-		<xsl:variable name="annexid" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:annexid)"/>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
+		<xsl:variable name="doctypeTitle" select="$variables/mnx:doc[@num = $num]/doctypeTitle"/>
+		<xsl:variable name="docnumber" select="$variables/mnx:doc[@num = $num]/docnumber"/>
+		<xsl:variable name="structuredidentifier_docnumber" select="$variables/mnx:doc[@num = $num]/structuredidentifier_docnumber"/>
+		<xsl:variable name="date_published" select="$variables/mnx:doc[@num = $num]/date_published"/>
+		<xsl:variable name="stage" select="$variables/mnx:doc[@num = $num]/stage"/>
+		<xsl:variable name="annexid" select="normalize-space($contextNode/mn:ext/mn:structuredidentifier/mn:annexid)"/>
 
 		<!-- <xsl:variable name="bureau" select="/mn:metanorma/mn:bibdata/mn:ext/mn:editorialgroup/mn:bureau"/> -->
-		<xsl:variable name="bureau" select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Bureau']/mn:name"/>
+		<xsl:variable name="bureau" select="$contextNode/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Bureau']/mn:name"/>
 
-		<xsl:variable name="docidentifier_ITU" select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'ITU']"/>
+		<xsl:variable name="docidentifier_ITU" select="$variables/mnx:doc[@num = $num]/docidentifier_ITU"/>
 		<xsl:variable name="docidentifier_ITU_left_part_" select="normalize-space(substring-before($docidentifier_ITU, ' '))"/>
 		<xsl:variable name="docidentifier_ITU_left_part">
 			<xsl:value-of select="$docidentifier_ITU_left_part_"/>
@@ -653,8 +672,8 @@
 		</xsl:variable>
 		<xsl:variable name="layoutVersion" select="normalize-space($layoutVersion_)"/>
 
-		<xsl:variable name="TDnumber"><xsl:call-template name="get_TDnumber"/></xsl:variable>
-		<xsl:variable name="provisionalIdentifier"><xsl:call-template name="get_provisionalIdentifier"/></xsl:variable>
+		<xsl:variable name="TDnumber" select="$variables/mnx:doc[@num = $num]/TDnumber"/>
+		<xsl:variable name="provisionalIdentifier" select="$variables/mnx:doc[@num = $num]/provisionalIdentifier"/>
 
 		<xsl:variable name="color_cover_title_value" select="normalize-space(/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:color-cover-title)"/>
 		<xsl:variable name="color_cover_title_">
@@ -677,20 +696,20 @@
 		</xsl:variable>
 		<xsl:variable name="color_cover_itu_logo" select="normalize-space($color_cover_itu_logo_)"/>
 
-		<xsl:variable name="isAmendment" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:amendment[@language = $lang])"/>
-		<xsl:variable name="isCorrigendum" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:corrigendum[@language = $lang])"/>
+		<xsl:variable name="isAmendment" select="normalize-space($contextNode/mn:ext/mn:structuredidentifier/mn:amendment[@language = $lang])"/>
+		<xsl:variable name="isCorrigendum" select="normalize-space($contextNode/mn:ext/mn:structuredidentifier/mn:corrigendum[@language = $lang])"/>
 
-		<xsl:variable name="i18n_international_telecommunication_union"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">international_telecommunication_union</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_series"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">series</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_series_Capitalized"><xsl:call-template name="capitalize"><xsl:with-param name="str" select="$i18n_series"/><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_edition"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">edition</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_edition_Capitalized"><xsl:call-template name="capitalize"><xsl:with-param name="str" select="$i18n_edition"/><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_annex"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">annex</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_annex_to_itu_ob"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">annex_to_itu_ob</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_number_abbrev"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">number_abbrev</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_tsb"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">tsb</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_tsb_full"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">tsb_full</xsl:with-param><xsl:with-param name="formatted">true</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
-		<xsl:variable name="i18n_placedate"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">placedate</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_international_telecommunication_union"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">international_telecommunication_union</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_series"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">series</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_series_Capitalized"><xsl:call-template name="capitalize"><xsl:with-param name="str" select="$i18n_series"/><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_edition"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">edition</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_edition_Capitalized"><xsl:call-template name="capitalize"><xsl:with-param name="str" select="$i18n_edition"/><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_annex"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">annex</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_annex_to_itu_ob"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">annex_to_itu_ob</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_number_abbrev"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">number_abbrev</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_tsb"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">tsb</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_tsb_full"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">tsb_full</xsl:with-param><xsl:with-param name="formatted">true</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
+		<xsl:variable name="i18n_placedate"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">placedate</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
 
 		<xsl:variable name="en_dash_separator"> – </xsl:variable>
 
@@ -744,14 +763,14 @@
 													<!-- collection/series (optional) -->
 													<fo:table-cell text-align="start">
 														<fo:block>
-															<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@type = 'collection']"/>
+															<xsl:value-of select="$contextNode/mn:title[@type = 'collection']"/>
 														</fo:block>
 													</fo:table-cell>
 													<!-- Sector or Bureau name -->
 													<fo:table-cell text-align="end">
 														<fo:block>
 															<!-- <xsl:variable name="sector" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:editorialgroup/mn:sector)"/> -->
-															<xsl:variable name="sector" select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Sector']/mn:name"/>
+															<xsl:variable name="sector" select="$contextNode/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Sector']/mn:name"/>
 															<xsl:value-of select="$sector"/>
 															<xsl:if test="$sector = ''">
 																<xsl:variable name="bureau_key">
@@ -778,7 +797,6 @@
 										<fo:instream-foreign-object fox:alt-text="Color bar" fox:placement="Block">
 											<xsl:call-template name="insertImageCoverColorBand">
 												<xsl:with-param name="bureau" select="$bureau"/>
-												<xsl:with-param name="doctype" select="$doctype"/>
 											</xsl:call-template>
 										</fo:instream-foreign-object>
 									</fo:block>
@@ -818,13 +836,13 @@
 
 									<xsl:when test="$doctype = 'service-publication'"> <!-- Flagship -->
 										<fo:block margin-top="11.5mm" font-size="34pt">
-											<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and @language = $lang]"/>
+											<xsl:value-of select="$contextNode/mn:title[@type = 'main' and @language = $lang]"/>
 										</fo:block>
 										<fo:block margin-top="2mm" font-size="26pt">
-											<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@type = 'subtitle' and @language = $lang]"/>
+											<xsl:value-of select="$contextNode/mn:title[@type = 'subtitle' and @language = $lang]"/>
 										</fo:block>
 										<!-- https://github.com/metanorma/metanorma-itu/issues/474#issuecomment-1966298384 -->
-										<xsl:variable name="title_slogan" select="normalize-space(/mn:metanorma/mn:bibdata/mn:title[@type = 'slogan'])"/>
+										<xsl:variable name="title_slogan" select="normalize-space($contextNode/mn:title[@type = 'slogan'])"/>
 										<xsl:if test="$title_slogan != ''">
 											<fo:block margin-top="2mm" font-family="Adelle Devanagari" font-size="26pt">
 												<xsl:choose>
@@ -870,9 +888,9 @@
 												<xsl:when test="$doctype = 'implementers-guide'">
 													<xsl:value-of select="$docidentifier_ITU_left_part"/>
 													<xsl:text> </xsl:text>
-													<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type='ITU-Recommendation']"/>
+													<xsl:value-of select="$contextNode/mn:docidentifier[@type='ITU-Recommendation']"/>
 													<xsl:text> </xsl:text>
-													<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:doctype[@language = $lang]"/>
+													<xsl:value-of select="$contextNode/mn:ext/mn:doctype[@language = $lang]"/>
 												</xsl:when>
 												<xsl:when test="$doctype = 'resolution'">
 													<xsl:value-of select="$doctypeTitle"/>
@@ -936,9 +954,9 @@
 
 													<!-- Date, example: (11/2018) -->
 													<xsl:choose>
-														<xsl:when test="($doctype = 'technical-report' or $doctype = 'technical-paper') and /mn:metanorma/mn:bibdata/mn:version/mn:revision-date">
+														<xsl:when test="($doctype = 'technical-report' or $doctype = 'technical-paper') and $contextNode/mn:version/mn:revision-date">
 															<xsl:call-template name="formatMeetingDate">
-																<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:version/mn:revision-date"/>
+																<xsl:with-param name="date" select="$contextNode/mn:version/mn:revision-date"/>
 																<xsl:with-param name="inParenthesis">true</xsl:with-param>
 															</xsl:call-template>
 														</xsl:when>
@@ -970,7 +988,7 @@
 											<xsl:choose>
 												<xsl:when test="$doctype = 'recommendation-supplement'"/>
 												<xsl:otherwise>
-													<xsl:if test="/mn:metanorma/mn:bibdata/mn:series">
+													<xsl:if test="normalize-space($contextNode/mn:series) != ''">
 														<fo:block font-weight="normal" margin-top="4mm">
 															<xsl:call-template name="insertSeriesTitleAdditional"/>
 														</fo:block>
@@ -1002,21 +1020,21 @@
 
 										<fo:block margin-top="3pt">
 											<xsl:if test="$doctype = 'implementers-guide'">
-												<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:doctype[@language = $lang]"/>
+												<xsl:value-of select="$contextNode/mn:ext/mn:doctype[@language = $lang]"/>
 												<xsl:text> for </xsl:text>
 											</xsl:if>
 											<xsl:if test="$doctype = 'resolution'">
 												<!-- Resolution 1 -->
 												<xsl:value-of select="$doctypeTitle"/>
 												<xsl:text> </xsl:text>
-												<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:docnumber"/>
+												<xsl:value-of select="$structuredidentifier_docnumber"/>
 												<xsl:value-of select="$en_dash_separator"/>
 											</xsl:if>
-											<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and @language = $lang]"/>
+											<xsl:value-of select="$contextNode/mn:title[@type = 'main' and @language = $lang]"/>
 										</fo:block>
 
 										<!-- Example: Annex F1 - ... -->
-										<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:title[@type = 'annex' and @language = $lang]">
+										<xsl:for-each select="$contextNode/mn:title[@type = 'annex' and @language = $lang]">
 											<fo:block font-size="18pt" margin-top="3mm" role="H1">
 												<xsl:value-of select="$i18n_annex"/>
 												<xsl:text> </xsl:text>
@@ -1030,7 +1048,7 @@
 										<xsl:if test="$isAmendment != ''">
 											<fo:block margin-top="3mm" role="H1">
 												<xsl:value-of select="$isAmendment"/>
-												<xsl:variable name="title_amendment" select="normalize-space(/mn:metanorma/mn:bibdata/mn:title[@type = 'amendment'])"/>
+												<xsl:variable name="title_amendment" select="normalize-space($contextNode/mn:title[@type = 'amendment'])"/>
 												<xsl:if test="$title_amendment != ''">
 													<xsl:value-of select="$en_dash_separator"/>
 													<xsl:value-of select="$title_amendment"/>
@@ -1041,7 +1059,7 @@
 										<xsl:if test="$isCorrigendum != ''">
 											<fo:block margin-top="3mm" role="H1">
 												<xsl:value-of select="$isCorrigendum"/>
-												<xsl:variable name="title_corrigendum" select="normalize-space(/mn:metanorma/mn:bibdata/mn:title[@type = 'corrigendum'])"/>
+												<xsl:variable name="title_corrigendum" select="normalize-space($contextNode/mn:title[@type = 'corrigendum'])"/>
 												<xsl:if test="$title_corrigendum != ''">
 													<xsl:value-of select="$en_dash_separator"/>
 													<xsl:value-of select="$title_corrigendum"/>
@@ -1061,11 +1079,11 @@
 
 										<xsl:if test="$doctype = 'recommendation-supplement'">
 											<fo:block font-size="16pt" margin-top="3mm">
-												<xsl:if test="/mn:metanorma/mn:bibdata/mn:status/mn:stage = 'draft'">Draft </xsl:if>
+												<xsl:if test="$stage = 'draft'">Draft </xsl:if>
 												<xsl:text>ITU-</xsl:text>
 												<xsl:value-of select="$bureau"/>
 												<xsl:text> </xsl:text>
-												<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'ITU-Supplement']"/>
+												<xsl:value-of select="$contextNode/mn:docidentifier[@type = 'ITU-Supplement']"/>
 											</fo:block>
 										</xsl:if>
 									</xsl:otherwise>
@@ -1103,21 +1121,21 @@
 													</fo:table-cell>
 													<fo:table-cell padding-top="3mm">
 															<!-- <fo:block><xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:editorialgroup/mn:group/mn:name"/></fo:block> -->
-															<fo:block><xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Group']/mn:name"/></fo:block>
+															<fo:block><xsl:value-of select="$contextNode/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Group']/mn:name"/></fo:block>
 													</fo:table-cell>
 													<fo:table-cell padding-top="3mm">
 															<fo:block font-weight="bold">Meeting, date:</fo:block>
 													</fo:table-cell>
 													<fo:table-cell padding-top="3mm" text-align="right" padding-right="1mm">
 														<fo:block>
-															<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:meeting"/>
+															<xsl:value-of select="$contextNode/mn:ext/mn:meeting"/>
 															<xsl:text>, </xsl:text>
 															<xsl:call-template name="formatMeetingDate">
-																<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:ext/mn:meeting-date/mn:from"/>
+																<xsl:with-param name="date" select="$contextNode/mn:ext/mn:meeting-date/mn:from"/>
 															</xsl:call-template>
 															<xsl:text>/</xsl:text>
 															<xsl:call-template name="formatMeetingDate">
-																<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:ext/mn:meeting-date/mn:to"/>
+																<xsl:with-param name="date" select="$contextNode/mn:ext/mn:meeting-date/mn:to"/>
 															</xsl:call-template>
 														</fo:block>
 													</fo:table-cell>
@@ -1139,7 +1157,7 @@
 													</fo:table-cell>
 													<fo:table-cell padding-top="2mm">
 														<!-- <xsl:variable name="subgroup" select="/mn:metanorma/mn:bibdata/mn:ext/mn:editorialgroup/mn:subgroup/mn:name"/> -->
-														<xsl:variable name="subgroup" select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Subgroup']/mn:name"/>
+														<xsl:variable name="subgroup" select="$contextNode/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Subgroup']/mn:name"/>
 														<fo:block><xsl:value-of select="java:replaceAll(java:java.lang.String.new($subgroup),'(.)','$1​')"/></fo:block>
 													</fo:table-cell>
 													<fo:table-cell padding-top="2mm">
@@ -1147,14 +1165,14 @@
 													</fo:table-cell>
 													<fo:table-cell padding-top="2mm">
 														<!-- <xsl:variable name="workgroup" select="/mn:metanorma/mn:bibdata/mn:ext/mn:editorialgroup/mn:workgroup/mn:name"/> -->
-														<xsl:variable name="workgroup" select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Workgroup']/mn:name"/>
+														<xsl:variable name="workgroup" select="$contextNode/mn:contributor[mn:role[@type = 'author']/mn:description = 'committee']/mn:organization/mn:subdivision[@type = 'Workgroup']/mn:name"/>
 														<fo:block><xsl:value-of select="java:replaceAll(java:java.lang.String.new($workgroup),'(.)','$1​')"/></fo:block>
 													</fo:table-cell>
 													<fo:table-cell padding-top="2mm">
 														<fo:block font-weight="bold">Intended type of document <fo:inline font-weight="normal">(R-C-TD)</fo:inline>:</fo:block>
 													</fo:table-cell>
 													<fo:table-cell padding-top="2mm">
-														<fo:block font-weight="normal"><xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:intended-type"/></fo:block>
+														<fo:block font-weight="normal"><xsl:value-of select="$contextNode/mn:ext/mn:intended-type"/></fo:block>
 													</fo:table-cell>
 												</fo:table-row>
 												<fo:table-row>
@@ -1162,7 +1180,7 @@
 														<fo:block font-weight="bold">Source:</fo:block>
 													</fo:table-cell>
 													<fo:table-cell number-columns-spanned="4" padding-top="2mm">
-														<fo:block><xsl:value-of select="java:toUpperCase(java:java.lang.String.new(/mn:metanorma/mn:bibdata/mn:ext/mn:source))"/></fo:block>
+														<fo:block text-transform="uppercase"><xsl:value-of select="$contextNode/mn:ext/mn:source"/></fo:block>
 													</fo:table-cell>
 												</fo:table-row>
 												<fo:table-row>
@@ -1170,19 +1188,19 @@
 														<fo:block font-weight="bold">Title:</fo:block>
 													</fo:table-cell>
 													<fo:table-cell number-columns-spanned="4" padding-top="2mm">
-														<fo:block role="H1"><xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@language='en' and @type='main']"/></fo:block>
+														<fo:block role="H1"><xsl:value-of select="$contextNode/mn:title[@language='en' and @type='main']"/></fo:block>
 													</fo:table-cell>
 												</fo:table-row>
 											</fo:table-body>
 										</fo:table>
 
-										<xsl:if test="/mn:metanorma/mn:bibdata/mn:contributor/mn:person">
+										<xsl:if test="normalize-space($contextNode/mn:contributor/mn:person) != ''">
 											<fo:table width="175mm" table-layout="fixed" line-height="110%" id="__internal_layout__person_{generate-id()}">
 												<fo:table-column column-width="29mm"/>
 												<fo:table-column column-width="75mm"/>
 												<fo:table-column column-width="71mm"/>
 												<fo:table-body>
-													<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:contributor/mn:person">
+													<xsl:for-each select="$contextNode/mn:contributor/mn:person">
 														<fo:table-row border-top="1.5pt solid black">
 															<xsl:if test="position() = last()">
 																<xsl:attribute name="border-bottom">1.5pt solid black</xsl:attribute>
@@ -1233,9 +1251,9 @@
 									</fo:block>
 									<fo:block>
 										<xsl:value-of select="$i18n_number_abbrev"/>
-										<xsl:value-of select="/*/mn:bibdata/mn:docnumber"/>
+										<xsl:value-of select="$docnumber"/>
 										<xsl:text> – </xsl:text>
-										<xsl:value-of select="translate(normalize-space(/*/mn:bibdata/mn:date[@type='published' and @format]),' ','')"/>
+										<xsl:value-of select="translate(normalize-space($contextNode/mn:date[@type='published' and @format]),' ','')"/>
 									</fo:block>
 								</fo:block>
 
@@ -1259,15 +1277,15 @@
 										<fo:block font-size="20pt" font-weight="bold" space-before="30mm">
 											<xsl:value-of select="$i18n_tsb"/>
 										</fo:block>
-										<fo:block font-size="14pt" font-weight="bold">
-											<xsl:value-of select="java:toUpperCase(java:java.lang.String.new($i18n_tsb_full))"/>
+										<fo:block font-size="14pt" font-weight="bold" text-transform="uppercase">
+											<xsl:value-of select="$i18n_tsb_full"/>
 										</fo:block>
 										<fo:block-container height="20mm" display-align="center" width="90%">
 											<fo:block font-weight="bold">
 												<!-- complements -->
 												<!-- To do: Example: COMPLEMENT  TO  ITU-T  RECOMMENDATIONS  F.69  (06/1994) AND  F.68  (11/1988) -->
 												<fo:inline>COMPLEMENT TO ITU-T RECOMMENDATIONS  </fo:inline>
-												<xsl:for-each select="/*/mn:bibdata/mn:relation[@type = 'complements']">
+												<xsl:for-each select="$contextNode/mn:relation[@type = 'complements']">
 													<xsl:value-of select="translate(mn:bibitem/mn:docidentifier, ' ', ' ')"/>
 													<xsl:choose>
 														<xsl:when test="count(following-sibling::mn:relation[@type = 'complements']) = 1"> AND </xsl:when>
@@ -1279,10 +1297,10 @@
 										<fo:block-container>
 											<fo:block font-size="1pt"><fo:leader leader-pattern="rule" leader-length="90%" rule-style="solid" rule-thickness="1pt"/></fo:block>
 											<fo:block-container height="75mm" display-align="center">
-												<xsl:variable name="title_main" select="/*/mn:bibdata/mn:title[@type='main' and @language = $lang]"/>
-												<xsl:variable name="series_main" select="normalize-space(/*/mn:bibdata/mn:series[@type='main']/mn:title)"/>
-												<xsl:variable name="series_secondary" select="normalize-space(/*/mn:bibdata/mn:series[@type='secondary']/mn:title)"/>
-												<xsl:variable name="series_tertiary" select="normalize-space(/*/mn:bibdata/mn:series[@type='tertiary']/mn:title)"/>
+												<xsl:variable name="title_main" select="$contextNode/mn:title[@type='main' and @language = $lang]"/>
+												<xsl:variable name="series_main" select="normalize-space($contextNode/mn:series[@type='main']/mn:title)"/>
+												<xsl:variable name="series_secondary" select="normalize-space($contextNode/mn:series[@type='secondary']/mn:title)"/>
+												<xsl:variable name="series_tertiary" select="normalize-space($contextNode/mn:series[@type='tertiary']/mn:title)"/>
 												<fo:block font-weight="bold" role="H1">
 													<xsl:choose>
 														<xsl:when test="$series_main != '' and $series_secondary != '' and $series_tertiary = ''">
@@ -1343,10 +1361,10 @@
 
 												<fo:block font-size="14pt">
 												</fo:block>
-												<fo:block font-size="14pt">
+												<fo:block font-size="14pt" text-transform="uppercase">
 													<fo:block> </fo:block>
-													<xsl:variable name="position-sp" select="/*/mn:bibdata/mn:title[@type='position-sp' and @language = $lang]"/>
-													<xsl:value-of select="java:toUpperCase(java:java.lang.String.new($position-sp))"/>
+													<xsl:variable name="position-sp" select="$contextNode/mn:title[@type='position-sp' and @language = $lang]"/>
+													<xsl:value-of select="$position-sp"/>
 												</fo:block>
 											</fo:block-container>
 											<fo:block font-size="1pt"><fo:leader leader-pattern="rule" leader-length="90%" rule-style="solid" rule-thickness="1pt"/></fo:block>
@@ -1356,7 +1374,7 @@
 								</fo:block-container>
 
 								<fo:block space-before="25mm" font-weight="bold">
-									<xsl:variable name="year" select="substring(/*/mn:bibdata/mn:date[@type = 'published']/mn:on,1,4)"/>
+									<xsl:variable name="year" select="substring($date_published,1,4)"/>
 									<xsl:if test="normalize-space($year) != ''">
 										<xsl:value-of select="java:replaceAll(java:java.lang.String.new($i18n_placedate),'%',$year)"/>
 									</xsl:if>
@@ -1426,7 +1444,7 @@
 													<fo:block font-family="Arial" font-size="13pt" font-weight="bold" color="gray"> <!--  margin-top="16pt" letter-spacing="4pt", Helvetica for letter-spacing working -->
 														<fo:block><xsl:value-of select="$linebreak"/></fo:block>
 														<xsl:call-template name="addLetterSpacing">
-															<xsl:with-param name="text" select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type='author']/mn:organization/mn:name"/>
+															<xsl:with-param name="text" select="$contextNode/mn:contributor[mn:role/@type='author']/mn:organization/mn:name"/>
 														</xsl:call-template>
 													</fo:block>
 												</fo:block-container>
@@ -1455,23 +1473,23 @@
 																<xsl:value-of select="$doctypeTitle"/>
 															</xsl:when>
 															<xsl:when test="$doctype = 'implementers-guide'">
-																<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type='ITU-Recommendation']"/>
+																<xsl:value-of select="$contextNode/mn:docidentifier[@type='ITU-Recommendation']"/>
 																<xsl:text> </xsl:text>
-																<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:doctype[@language = $lang]"/>
+																<xsl:value-of select="$contextNode/mn:ext/mn:doctype[@language = $lang]"/>
 															</xsl:when>
 															<xsl:when test="$doctype = 'resolution'"/>
 															<xsl:when test="$doctype = 'recommendation-supplement'">
 																<!-- Series L -->
 																<xsl:value-of select="$i18n_series_Capitalized"/>
 																<xsl:text> </xsl:text>
-																<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:series[@type='main']/mn:title[@type='abbrev']"/>
+																<xsl:value-of select="$contextNode/mn:series[@type='main']/mn:title[@type='abbrev']"/>
 																<!-- Ex. Supplement 37 -->
 																<fo:block font-size="18pt">
 																	<xsl:call-template name="getLocalizedString">
 																		<xsl:with-param name="key">doctype_dict.recommendation-supplement</xsl:with-param>
 																	</xsl:call-template>
 																	<xsl:text> </xsl:text>
-																	<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docnumber"/>
+																	<xsl:value-of select="$docnumber"/>
 																</fo:block>
 															</xsl:when>
 															<xsl:otherwise>
@@ -1542,9 +1560,9 @@
 												<xsl:copy-of select="$additionalNumbers"/>
 												<fo:block font-size="14pt">
 													<xsl:choose>
-														<xsl:when test="($doctype = 'technical-report' or $doctype = 'technical-paper') and /mn:metanorma/mn:bibdata/mn:version/mn:revision-date">
+														<xsl:when test="($doctype = 'technical-report' or $doctype = 'technical-paper') and normalize-space($contextNode/mn:version/mn:revision-date) != ''">
 															<xsl:call-template name="formatMeetingDate">
-																<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:version/mn:revision-date"/>
+																<xsl:with-param name="date" select="$contextNode/mn:version/mn:revision-date"/>
 																<xsl:with-param name="inParenthesis">true</xsl:with-param>
 															</xsl:call-template>
 														</xsl:when>
@@ -1584,7 +1602,7 @@
 														<xsl:choose>
 															<xsl:when test="$doctype = 'recommendation-supplement'"/>
 															<xsl:otherwise>
-																<xsl:if test="/mn:metanorma/mn:bibdata/mn:series">
+																<xsl:if test="normalize-space($contextNode/mn:series) != ''">
 																	<fo:block margin-top="6pt">
 																		<xsl:call-template name="insertSeriesTitleAdditional"/>
 																	</fo:block>
@@ -1603,26 +1621,26 @@
 												<fo:block-container>
 													<xsl:call-template name="setWritingMode"/>
 													<fo:block padding-right="2mm" margin-top="6pt" role="H1">
-														<xsl:if test="not(/mn:metanorma/mn:bibdata/mn:title[@type = 'annex' and @language = 'en']) and $isAmendment = '' and $isCorrigendum = ''">
+														<xsl:if test="normalize-space($contextNode/mn:title[@type = 'annex' and @language = 'en']) = '' and $isAmendment = '' and $isCorrigendum = ''">
 															<xsl:attribute name="font-weight">bold</xsl:attribute>
 														</xsl:if>
-														<xsl:if test="($doctype = 'technical-report' or $doctype = 'technical-paper') and /mn:metanorma/mn:bibdata/mn:docnumber">
+														<xsl:if test="($doctype = 'technical-report' or $doctype = 'technical-paper') and $docnumber != ''">
 															<fo:block font-weight="bold">
 																<xsl:value-of select="$docnumber"/>
 															</fo:block>
 														</xsl:if>
 														<xsl:if test="$doctype = 'implementers-guide'">
-															<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:doctype[@language = $lang]"/>
+															<xsl:value-of select="$contextNode/mn:ext/mn:doctype[@language = $lang]"/>
 															<xsl:text> for </xsl:text>
 														</xsl:if>
 														<xsl:if test="$doctype = 'resolution'">
 															<!-- Resolution 1 -->
-															<xsl:value-of select="$doctypeTitle"/><xsl:text> </xsl:text><xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:docnumber"/>
+															<xsl:value-of select="$doctypeTitle"/><xsl:text> </xsl:text><xsl:value-of select="$structuredidentifier_docnumber"/>
 															<xsl:text> – </xsl:text>
 														</xsl:if>
-														<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and @language = 'en']"/>
+														<xsl:value-of select="$contextNode/mn:title[@type = 'main' and @language = 'en']"/>
 													</fo:block>
-													<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:title[@type = 'annex' and @language = 'en']">
+													<xsl:for-each select="$contextNode/mn:title[@type = 'annex' and @language = 'en']">
 														<fo:block font-weight="bold" role="H1">
 															<xsl:value-of select="."/>
 														</fo:block>
@@ -1630,18 +1648,18 @@
 													<xsl:if test="$isAmendment != ''">
 														<fo:block padding-right="2mm" margin-top="6pt" font-weight="bold" role="H1">
 															<xsl:value-of select="$isAmendment"/>
-															<xsl:if test="/mn:metanorma/mn:bibdata/mn:title[@type = 'amendment']">
+															<xsl:if test="normalize-space($contextNode/mn:title[@type = 'amendment']) != ''">
 																<xsl:text>: </xsl:text>
-																<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@type = 'amendment']"/>
+																<xsl:value-of select="$contextNode/mn:title[@type = 'amendment']"/>
 															</xsl:if>
 														</fo:block>
 													</xsl:if>
 													<xsl:if test="$isCorrigendum != ''">
 														<fo:block padding-right="2mm" margin-top="6pt" font-weight="bold" role="H1">
 															<xsl:value-of select="$isCorrigendum"/>
-															<xsl:if test="/mn:metanorma/mn:bibdata/mn:title[@type = 'corrigendum']">
+															<xsl:if test="normalize-space($contextNode/mn:title[@type = 'corrigendum']) != ''">
 																<xsl:text>: </xsl:text>
-																<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:title[@type = 'corrigendum']"/>
+																<xsl:value-of select="$contextNode/mn:title[@type = 'corrigendum']"/>
 															</xsl:if>
 														</fo:block>
 													</xsl:if>
@@ -1686,13 +1704,13 @@
 
 														<xsl:choose>
 															<xsl:when test="$doctype = 'technical-report' or $doctype = 'technical-paper'">
-																<xsl:if test="/mn:metanorma/mn:bibdata/mn:status/mn:stage">
+																<xsl:if test="normalize-space($stage) != ''">
 																	<xsl:call-template name="capitalizeWords">
-																		<xsl:with-param name="str" select="/mn:metanorma/mn:bibdata/mn:status/mn:stage"/>
+																		<xsl:with-param name="str" select="$stage"/>
 																	</xsl:call-template>
 																	<xsl:text> </xsl:text>
 																</xsl:if>
-																<xsl:variable name="identifier" select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type='ITU']"/>
+																<xsl:variable name="identifier" select="$contextNode/mn:docidentifier[@type='ITU']"/>
 																<xsl:if test="$identifier != ''">
 																	<xsl:value-of select="$doctypeTitle"/>
 																	<xsl:text>  </xsl:text>
@@ -1702,23 +1720,23 @@
 															<xsl:when test="$doctype = 'implementers-guide'"/>
 															<xsl:when test="$doctype = 'resolution'"/>
 															<xsl:when test="$doctype = 'recommendation-supplement'">
-																<xsl:if test="/mn:metanorma/mn:bibdata/mn:status/mn:stage = 'draft'">Draft </xsl:if>
+																<xsl:if test="$stage = 'draft'">Draft </xsl:if>
 																<xsl:text>ITU-</xsl:text><xsl:value-of select="$bureau"/><xsl:text> </xsl:text>
 
-																<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:docidentifier[@type = 'ITU-Supplement']"/>
+																<xsl:value-of select="$contextNode/mn:docidentifier[@type = 'ITU-Supplement']"/>
 															</xsl:when>
 															<xsl:otherwise>
 																<xsl:variable name="identifier">
 																	<xsl:text>  </xsl:text>
-																	<xsl:if test="/mn:metanorma/mn:bibdata/mn:contributor/mn:organization/mn:abbreviation">
-																		<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor/mn:organization/mn:abbreviation"/>
+																	<xsl:if test="normalize-space($contextNode/mn:contributor/mn:organization/mn:abbreviation) != ''">
+																		<xsl:value-of select="$contextNode/mn:contributor/mn:organization/mn:abbreviation"/>
 																		<xsl:text>-</xsl:text>
 																	</xsl:if>
 																	<xsl:if test="$doctype != 'recommendation'">
-																		<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:bureau"/>
+																		<xsl:value-of select="$contextNode/mn:ext/mn:structuredidentifier/mn:bureau"/>
 																		<xsl:text>  </xsl:text>
 																	</xsl:if>
-																	<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:structuredidentifier/mn:docnumber"/>
+																	<xsl:value-of select="$structuredidentifier_docnumber"/>
 																</xsl:variable>
 																<xsl:if test="normalize-space(translate($identifier, ' ', '')) != ''">
 																	<xsl:value-of select="$doctypeTitle"/>
@@ -1783,12 +1801,13 @@
 	</xsl:template>
 
 	<xsl:template name="insertMeetingInfo">
-		<fo:block><xsl:value-of select="/mn:metanorma/mn:bibdata/mn:ext/mn:meeting"/></fo:block>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<fo:block><xsl:value-of select="$contextNode/mn:ext/mn:meeting"/></fo:block>
 		<fo:block>
-			<xsl:variable name="meeting-place" select="/mn:metanorma/mn:bibdata/mn:ext/mn:meeting-place"/>
-			<xsl:variable name="meeting-date_from" select="/mn:metanorma/mn:bibdata/mn:ext/mn:meeting-date/mn:from"/>
+			<xsl:variable name="meeting-place" select="$contextNode/mn:ext/mn:meeting-place"/>
+			<xsl:variable name="meeting-date_from" select="$contextNode/mn:ext/mn:meeting-date/mn:from"/>
 			<xsl:variable name="meeting-date_from_year" select="substring($meeting-date_from, 1, 4)"/>
-			<xsl:variable name="meeting-date_to" select="/mn:metanorma/mn:bibdata/mn:ext/mn:meeting-date/mn:to"/>
+			<xsl:variable name="meeting-date_to" select="$contextNode/mn:ext/mn:meeting-date/mn:to"/>
 			<xsl:variable name="meeting-date_to_year" select="substring($meeting-date_to, 1, 4)"/>
 
 			<xsl:variable name="date_format">
@@ -1825,11 +1844,12 @@
 
 	<xsl:template name="insertSeriesTitleMain">
 		<xsl:param name="i18n_series"/>
-		<xsl:variable name="series_title_full" select="normalize-space(/mn:metanorma/mn:bibdata/mn:series[@type = 'main']/mn:title[@type = 'full'])"/>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:variable name="series_title_full" select="normalize-space($contextNode/mn:series[@type = 'main']/mn:title[@type = 'full'])"/>
 		<xsl:variable name="series_title">
 			<xsl:value-of select="$series_title_full"/>
 			<xsl:if test="$series_title_full = ''">
-				<xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:series[@type = 'main']/mn:title[(@type != 'full' and @type != 'abbrev') or not(@type)])"/>
+				<xsl:value-of select="normalize-space($contextNode/mn:series[@type = 'main']/mn:title[(@type != 'full' and @type != 'abbrev') or not(@type)])"/>
 			</xsl:if>
 		</xsl:variable>
 		<xsl:if test="$series_title != ''">
@@ -1843,10 +1863,11 @@
 	</xsl:template>
 
 	<xsl:template name="insertSeriesTitleAdditional">
-		<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:series[@type = 'secondary']"/>
-		<xsl:if test="normalize-space(/mn:metanorma/mn:bibdata/mn:series[@type = 'tertiary']) != ''">
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:value-of select="$contextNode/mn:series[@type = 'secondary']"/>
+		<xsl:if test="normalize-space($contextNode/mn:series[@type = 'tertiary']) != ''">
 			<xsl:text> — </xsl:text>
-			<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:series[@type = 'tertiary']"/>
+			<xsl:value-of select="$contextNode/mn:series[@type = 'tertiary']"/>
 		</xsl:if>
 	</xsl:template>
 
@@ -1883,7 +1904,7 @@
 		<xsl:param name="num"/>
 
 		<xsl:if test="$process = 'true'">
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="$doctype != 'resolution' and $doctype != 'service-publication'">
 				<fo:block break-after="page"/>
 				<fo:block-container role="SKIP">
@@ -1913,9 +1934,10 @@
 			<xsl:call-template name="refine_toc-title-style"/>
 			<xsl:apply-templates/>
 		</fo:block>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
 		<fo:block xsl:use-attribute-sets="toc-title-page-style">
 			<xsl:call-template name="refine_toc-title-page-style"/>
-			<xsl:call-template name="getLocalizedString"><xsl:with-param name="key">Page.sg</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template>
+			<xsl:call-template name="getLocalizedString"><xsl:with-param name="key">Page.sg</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template>
 		</fo:block>
 	</xsl:template>
 
@@ -1996,7 +2018,8 @@
 	<xsl:template name="insertListOfTables">
 		<xsl:param name="num"/>
 		<xsl:if test="$contents/mnx:doc[@num = $num]//mnx:tables/mnx:table">
-			<xsl:variable name="i18n_page"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">Page.sg</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
+			<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+			<xsl:variable name="i18n_page"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">Page.sg</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
 			<!-- List of Tables -->
 			<xsl:call-template name="insertListOf_Title">
 				<xsl:with-param name="title" select="$toc_title_lists/mnx:doc[@num = $num]/mnx:title-list-tables"/>
@@ -2015,7 +2038,8 @@
 	<xsl:template name="insertListOfFigures">
 		<xsl:param name="num"/>
 		<xsl:if test="$contents/mnx:doc[@num = $num]//mnx:figures/mnx:figure">
-			<xsl:variable name="i18n_page"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">Page.sg</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
+			<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+			<xsl:variable name="i18n_page"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">Page.sg</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
 			<!-- List of Figures -->
 			<xsl:call-template name="insertListOf_Title">
 				<xsl:with-param name="title" select="$toc_title_lists/mnx:doc[@num = $num]/mnx:title-list-figures"/>
@@ -2034,7 +2058,8 @@
 	<xsl:template name="insertListOfExamples">
 		<xsl:param name="num"/>
 		<xsl:if test="$contents/mnx:doc[@num = $num]/mnx:contents//mnx:examples/mnx:example">
-			<xsl:variable name="i18n_page"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">Page.sg</xsl:with-param><xsl:with-param name="bibdata_updated" select="/*/mn:bibdata"/></xsl:call-template></xsl:variable>
+			<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+			<xsl:variable name="i18n_page"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">Page.sg</xsl:with-param><xsl:with-param name="bibdata_updated" select="$contextNode"/></xsl:call-template></xsl:variable>
 			<!-- List of Examples -->
 			<xsl:call-template name="insertListOf_Title">
 				<xsl:with-param name="title" select="$toc_title_lists/mnx:doc[@num = $num]/mnx:title-list-examples"/>
@@ -2053,7 +2078,8 @@
 	<xsl:template match="mn:clause[@type = 'keyword']" priority="4"/>
 
 	<xsl:template match="mn:sections//mn:p[@class = 'zzSTDTitle1']" priority="4">
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<fo:block font-size="14pt">
 			<xsl:choose>
 				<xsl:when test="$doctype = 'resolution'">
@@ -2203,7 +2229,8 @@
 	</xsl:template>
 
 	<xsl:template match="mn:preface/*/mn:clause" priority="3">
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="$doctype != 'service-publication'">
 			<fo:block font-size="12pt">
 				<xsl:value-of select="$linebreak"/>
@@ -2225,7 +2252,8 @@
 	<!-- ============================= -->
 	<xsl:template match="mn:p | mn:sections/mn:p" name="paragraph">
 		<xsl:param name="split_keep-within-line"/>
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:variable name="previous-element" select="local-name(preceding-sibling::*[1])"/>
 		<xsl:variable name="element-name">
 			<xsl:choose>
@@ -2318,23 +2346,24 @@
 			<xsl:apply-templates/>
 			<xsl:apply-templates select="following-sibling::*[1][self::mn:variant-title][@type = 'sub']" mode="subtitle"/>
 
-      <xsl:if test="parent::mn:annex"><!-- Annex title -->
-        <xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
-        <xsl:if test="$doctype != 'resolution'">
-          <fo:block font-size="12pt" font-weight="normal" margin-top="6pt">
-            <!-- <xsl:choose>
-              <xsl:when test="parent::*[@obligation = 'informative']">
-                <xsl:text>(This appendix does not form an integral part of this Recommendation.)</xsl:text>
-              </xsl:when>
-              <xsl:otherwise>
-                <xsl:text>(This annex forms an integral part of this Recommendation.)</xsl:text>
-              </xsl:otherwise>
-            </xsl:choose> -->
-            <!-- Added for https://github.com/metanorma/isodoc/issues/614 -->
-            <xsl:apply-templates select="following-sibling::mn:p[not(preceding-sibling::mn:clause)][starts-with(normalize-space(), '(')]/node()"/>
-          </fo:block>
-        </xsl:if>
-      </xsl:if>
+			<xsl:if test="parent::mn:annex"><!-- Annex title -->
+				<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+				<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
+				<xsl:if test="$doctype != 'resolution'">
+					<fo:block font-size="12pt" font-weight="normal" margin-top="6pt">
+						<!-- <xsl:choose>
+							<xsl:when test="parent::*[@obligation = 'informative']">
+								<xsl:text>(This appendix does not form an integral part of this Recommendation.)</xsl:text>
+							</xsl:when>
+							<xsl:otherwise>
+								<xsl:text>(This annex forms an integral part of this Recommendation.)</xsl:text>
+							</xsl:otherwise>
+						</xsl:choose> -->
+						<!-- Added for https://github.com/metanorma/isodoc/issues/614 -->
+						<xsl:apply-templates select="following-sibling::mn:p[not(preceding-sibling::mn:clause)][starts-with(normalize-space(), '(')]/node()"/>
+					</fo:block>
+				</xsl:if>
+			</xsl:if>
 		</xsl:element>
 
 		<xsl:if test="$element-name = 'fo:inline' and not(following-sibling::mn:p)">
@@ -2497,7 +2526,8 @@
 	</xsl:template> -->
 
 	<xsl:template match="mn:ul | mn:ol | mn:sections/mn:ul | mn:sections/mn:ol" mode="list" priority="2">
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="preceding-sibling::*[1][self::mn:fmt-title] and $doctype != 'service-publication'">
 			<fo:block padding-top="-8pt" font-size="1pt"> </fo:block>
 		</xsl:if>
@@ -2534,7 +2564,8 @@
 	</xsl:template>
 
 	<xsl:template match="mn:li" priority="2">
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:choose>
 			<xsl:when test="$doctype = 'service-publication'">
 				<fo:block id="{@id}">
@@ -2593,7 +2624,8 @@
 			<!-- <xsl:if test="local-name(ancestor::mn:li[1]/..) = 'ul'">
 				<xsl:attribute name="margin-bottom">0pt</xsl:attribute>
 			</xsl:if> -->
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="not(preceding-sibling::*) and parent::mn:li and $doctype = 'service-publication'">
 				<fo:inline padding-right="9mm">
 					<xsl:if test="$lang = 'ar'">
@@ -2623,7 +2655,8 @@
 
 	<!-- https://github.com/metanorma/metanorma-itu/issues/607 -->
 	<xsl:template match="mn:references/mn:bibitem[1]" priority="5">
-		<xsl:param name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 
 		<xsl:variable name="docidentifier_metanorma_ordinal" select="normalize-space(mn:docidentifier[@type = 'metanorma-ordinal'])"/>
 
@@ -2778,23 +2811,17 @@
 	</xsl:template> -->
 
 	<xsl:template name="insertHeaderFooter">
-		<xsl:param name="doctype"/>
-		<xsl:param name="footer-text"/>
-
 		<xsl:call-template name="insertHeader"/>
-
-		<xsl:call-template name="insertFooter">
-			<xsl:with-param name="doctype" select="$doctype"/>
-			<xsl:with-param name="footer-text" select="$footer-text"/>
-		</xsl:call-template>
+		<xsl:call-template name="insertFooter"/>
 	</xsl:template>
 
 	<xsl:template name="insertHeader">
 	</xsl:template>
 
 	<xsl:template name="insertFooter">
-		<xsl:param name="doctype"/>
-		<xsl:param name="footer-text"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
+		<xsl:variable name="footer-text" select="$variables/mnx:doc[@num = $num]/footer-text"/>
 		<xsl:choose>
 			<xsl:when test="$doctype = 'service-publication'">
 				<fo:static-content flow-name="footer-even" role="artifact">
@@ -2966,7 +2993,8 @@
 
 	<xsl:template name="insertImageCoverColorBand">
 		<xsl:param name="bureau"/>
-		<xsl:param name="doctype"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:variable name="color">
 			<xsl:choose>
 				<xsl:when test="$bureau = 'R'">
@@ -7561,7 +7589,8 @@
 
 	<xsl:template name="refine_table-container-style">
 		<xsl:param name="margin-side"/>
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="$doctype = 'service-publication' and $lang != 'ar'">
 			<xsl:attribute name="font-family">Calibri</xsl:attribute>
 		</xsl:if>
@@ -7577,7 +7606,8 @@
 		<xsl:param name="margin-side"/>
 
 		<xsl:call-template name="setBordersTableArray"/>
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="$doctype = 'service-publication'">
 			<xsl:attribute name="border">1pt solid rgb(211,211,211)</xsl:attribute>
 		</xsl:if>
@@ -7617,7 +7647,8 @@
 	<xsl:template name="refine_table-header-row-style">
 
 		<xsl:call-template name="setBordersTableArray"/>
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="$doctype = 'service-publication'">
 			<xsl:attribute name="border-bottom">1.1pt solid black</xsl:attribute>
 		</xsl:if>
@@ -7654,7 +7685,8 @@
 	<xsl:template name="refine_table-header-cell-style">
 
 		<xsl:call-template name="setBordersTableArray"/>
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="ancestor::mn:preface">
 			<xsl:if test="$doctype != 'service-publication'">
 				<xsl:attribute name="border">solid black 0pt</xsl:attribute>
@@ -7701,7 +7733,8 @@
 		<xsl:if test="ancestor::mn:preface">
 			<xsl:attribute name="border">solid black 0pt</xsl:attribute>
 		</xsl:if>
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="$doctype = 'service-publication'">
 			<xsl:attribute name="border">1pt solid rgb(211,211,211)</xsl:attribute>
 			<xsl:attribute name="padding-top">1mm</xsl:attribute>
@@ -7726,7 +7759,8 @@
 	</xsl:attribute-set> <!-- table-footer-cell-style -->
 
 	<xsl:template name="refine_table-footer-cell-style">
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="ancestor::mn:preface">
 			<xsl:if test="$doctype != 'service-publication'">
 				<xsl:attribute name="border">solid black 0pt</xsl:attribute>
@@ -7824,7 +7858,8 @@
 	<xsl:template match="*[local-name()='table']" name="table">
 
 		<xsl:variable name="table-preamble">
-			<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+			<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+			<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 			<xsl:if test="$doctype != 'service-publication'">
 				<fo:block space-before="18pt"> </fo:block>
 			</xsl:if>
@@ -8636,7 +8671,8 @@
 							</xsl:otherwise>
 						</xsl:choose>
 					</xsl:for-each>
-					<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+					<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+					<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 					<xsl:if test="$doctype = 'service-publication'">
 						<xsl:attribute name="border">none</xsl:attribute>
 						<xsl:attribute name="font-family">Arial</xsl:attribute>
@@ -8684,7 +8720,7 @@
 								<xsl:call-template name="setBordersTableArray"/>
 
 								<!-- fn will be processed inside 'note' processing -->
-								<xsl:variable name="doctype_ITU" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+								<xsl:variable name="doctype_ITU" select="$variables/mnx:doc[@num = $num]/doctype"/>
 								<xsl:if test="$doctype_ITU = 'service-publication'">
 									<fo:block margin-top="7pt" margin-bottom="2pt" role="SKIP"><fo:inline>____________</fo:inline></fo:block>
 								</xsl:if>
@@ -8880,7 +8916,8 @@
 	</xsl:template>
 
 	<xsl:template name="setTableRowAttributes">
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="$doctype = 'service-publication'">
 			<xsl:attribute name="min-height">5mm</xsl:attribute>
 		</xsl:if>
@@ -13686,7 +13723,8 @@
 	</xsl:attribute-set> <!-- fn-body-style" -->
 
 	<xsl:template name="refine_fn-body-style">
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="$doctype = 'service-publication'">
 			<xsl:attribute name="font-size">10pt</xsl:attribute>
 		</xsl:if>
@@ -14009,7 +14047,8 @@
 	</xsl:attribute-set>
 
 	<xsl:template name="refine_bibliography-title-style">
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="$doctype = 'implementers-guide'">
 			<xsl:attribute name="text-align">left</xsl:attribute>
 			<xsl:attribute name="font-size">12pt</xsl:attribute>
@@ -14212,7 +14251,8 @@
 		<xsl:param name="biblio_tag_part">both</xsl:param>
 		<!-- start ITU bibitem processing -->
 		<!-- Example: [ITU-T A.23]	ITU-T A.23, Recommendation ITU-T A.23, Annex A (2014), Guide for ITU-T and ISO/IEC JTC 1 cooperation. -->
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 		<xsl:if test="$doctype = 'implementers-guide'">
 			<xsl:attribute name="margin-left">0mm</xsl:attribute>
 			<xsl:attribute name="text-indent">0mm</xsl:attribute>
@@ -16573,7 +16613,8 @@
 		<xsl:variable name="level">
 			<xsl:call-template name="getLevel"/>
 		</xsl:variable>
-		<xsl:variable name="doctype" select="ancestor::mn:metanorma/mn:bibdata/mn:ext/mn:doctype[not(@language) or @language = '']"/>
+		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		<xsl:variable name="doctype" select="$variables/mnx:doc[@num = $num]/doctype"/>
 
 		<xsl:if test="$level = 1">
 			<xsl:if test="$doctype = 'resolution'">
@@ -17868,7 +17909,8 @@
 	</xsl:template>
 
 	<xsl:template name="getDoctypeTitle">
-		<xsl:variable name="doctype_i18n" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:doctype[@language = $lang])"/>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:variable name="doctype_i18n" select="normalize-space($contextNode/mn:ext/mn:doctype[@language = $lang])"/>
 		<xsl:value-of select="$doctype_i18n"/>
 		<xsl:if test="$doctype_i18n = ''">
 			<xsl:variable name="doctype"><xsl:call-template name="getDoctype"/></xsl:variable>

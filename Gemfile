@@ -27,4 +27,8 @@ gem "isodoc", github: "metanorma/isodoc", branch: "main"
 gem "relaton", "~> 3.1.8"
 gem "pubid", "~> 2.0" # 2.0.0 released; the git source now carries the 2.1 pre line
 
+# kaleidl loads the LADL label-style profile carried as data under lib/
+# (metanorma-document#215 item 5); dev-bundle test dependency only
+gem "kaleidl", "~> 0.1"
+
 eval_gemfile("Gemfile.devel") rescue nil

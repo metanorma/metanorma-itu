@@ -666,6 +666,9 @@ GEM
       hana (~> 1.3)
       regexp_parser (~> 2.0)
       simpleidn (~> 0.2)
+    kaleidl (0.1.6)
+      lutaml-model (~> 0.8)
+      rhoella (~> 0.1)
     language_server-protocol (3.17.0.6)
     latex-decode (0.5.0)
     latexmath (1.0.1)
@@ -1053,6 +1056,7 @@ GEM
     rfcxml (0.4.5)
       lutaml-model (~> 0.8.0)
       nokogiri
+    rhoella (0.1.2)
     roman-numerals (0.3.0)
     rouge (4.7.0)
     rspec (3.13.2)
@@ -1349,6 +1353,7 @@ DEPENDENCIES
   guard (~> 2.14)
   guard-rspec (~> 4.7)
   isodoc!
+  kaleidl (~> 0.1)
   metanorma-core!
   metanorma-document!
   metanorma-iso!
@@ -1494,6 +1499,7 @@ CHECKSUMS
   json-canonicalization (1.0.0) sha256=d4848a8cca7534455c6721f2d9fc9e5e9adca49486864a898810024f67d59446
   json-ld (3.3.2) sha256=b9531893bf5bdc01db428e96953845a23adb1097125ce918ae0f97c4a6e1ab27
   json_schemer (2.5.0) sha256=2f01fb4cce721a4e08dd068fc2030cffd0702a7f333f1ea2be6e8991f00ae396
+  kaleidl (0.1.6) sha256=1fd07a6180e207828087242166940ad2a11929376481c149f63f9ad8d1db4931
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   latex-decode (0.5.0) sha256=1c16650dd05afc9ce69ef625a0505cf8a9a0331720eea637aae7b6f770191d53
   latexmath (1.0.1) sha256=77c2a861354f786529ebfaeafdcdca098611b81b4b24406a6ca4c25e2e583e8d
@@ -1643,6 +1649,7 @@ CHECKSUMS
   reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
   rexml (3.4.4) sha256=19e0a2c3425dfbf2d4fc1189747bdb2f849b6c5e74180401b15734bc97b5d142
   rfcxml (0.4.5) sha256=64e116de26cb5447bcd9132c4324844a55ce30dd033fd1e35ca08a9693c4ce02
+  rhoella (0.1.2) sha256=a1275915b088d83ed6cef0b96360e8d53e20eb488417cb51e753158c46bba32e
   roman-numerals (0.3.0) sha256=76f3d7c4b4da10e2352764d3b7d0da27af60eff1fd4c0b02d2415db82908ca24
   rouge (4.7.0) sha256=dba5896715c0325c362e895460a6d350803dbf6427454f49a47500f3193ea739
   rspec (3.13.2) sha256=206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587

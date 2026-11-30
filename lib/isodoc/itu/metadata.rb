@@ -1,4 +1,3 @@
-require "twitter_cldr"
 require_relative "metadata_date"
 
 module IsoDoc

@@ -121,7 +121,6 @@ PATH
       metanorma-iso (>= 3.4.2)
       metanorma-standoc (>= 3.4.2)
       pubid (~> 2.0.3)
-      twitter_cldr (>= 3.0.0)
       tzinfo-data
 
 GEM

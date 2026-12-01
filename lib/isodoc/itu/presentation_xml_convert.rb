@@ -129,8 +129,27 @@ module IsoDoc
         str.gsub(/ |_|-/, " ").split(/ /).map(&:capitalize).join(" ")
       end
 
-      def twitter_cldr_localiser_symbols
+      # Fleet-neutral number-symbol override point (the isodoc/
+      # metanorma-iso wave name); the legacy hook name it replaces carried
+      # a heritage this stack no longer names.
+      def number_formatter_symbols
         { group: "'" }
+      end
+
+      # isodoc builds its Plurimath formatter from a localiser hook it
+      # still reads under the legacy name; feed this flavor's symbols in
+      # directly so the flavor defaults keep applying (metanorma/isodoc#949
+      # wave).
+      def mathml1(node, locale)
+        @numfmt.localizer_symbols = number_formatter_symbols
+        super
+      end
+
+      # isodoc merges the localiser hook into explicit number-format
+      # options; supply this flavor's symbols through the options hash
+      # until isodoc renames its read point.
+      def explicit_number_formatter_cfg(num, fmt)
+        super(num, number_formatter_symbols.merge(fmt))
       end
 
       def ul_label_list(_elem)

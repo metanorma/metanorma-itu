@@ -129,7 +129,7 @@ module IsoDoc
         str.gsub(/ |_|-/, " ").split(/ /).map(&:capitalize).join(" ")
       end
 
-      def twitter_cldr_localiser_symbols
+      def localiser_symbols
         { group: "'" }
       end
 

@@ -30,6 +30,9 @@ Gem::Specification.new do |spec|
   spec.add_dependency "isodoc", ">= 3.7.21"
   spec.add_dependency "metanorma-iso", ">= 3.4.2"
   spec.add_dependency "metanorma-standoc", ">= 3.4.2" # relaxed until standoc#1232 releases its 3.5.x; the branch pin resolves 3.4.10
+  # mathml1 writes the flavor number symbols through the Plurimath 0.12
+  # symbols= writer (localizer_symbols= is gone on 0.12)
+  spec.add_dependency "plurimath", "~> 0.12"
   spec.add_dependency "pubid", "~> 2.0.3"
   spec.add_dependency "tzinfo-data" # we need this for windows only
 

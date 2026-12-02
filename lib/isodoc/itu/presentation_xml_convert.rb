@@ -136,12 +136,14 @@ module IsoDoc
         { group: "'" }
       end
 
-      # isodoc builds its Plurimath formatter from a localiser hook it
-      # still reads under the legacy name; feed this flavor's symbols in
-      # directly so the flavor defaults keep applying (metanorma/isodoc#949
-      # wave).
+      # Feed this flavor's number symbols into isodoc's Plurimath
+      # formatter so the flavor defaults keep applying (metanorma/isodoc#949
+      # wave). plurimath 0.12 renamed the writer localizer_symbols= to
+      # symbols= (plurimath#640/#641), a hard rename: the legacy name is
+      # gone on 0.12 and the new name is unknown on 0.11, so the gem floors
+      # plurimath at 0.12.
       def mathml1(node, locale)
-        @numfmt.localizer_symbols = number_formatter_symbols
+        @numfmt.symbols = number_formatter_symbols
         super
       end
 

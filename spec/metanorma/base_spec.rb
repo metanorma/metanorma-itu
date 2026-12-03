@@ -2108,22 +2108,22 @@ RSpec.describe Metanorma::Itu do
       r = 1 %
       ++++
     INPUT
+    # plurimath 0.12 carries the display flag on <math> itself; the 0.11
+    # <mstyle displaystyle="true"> wrapper is gone.
     output = <<~OUTPUT
       #{@blank_hdr}
                  <sections>
            <formula id="_" unnumbered="true" inequality="true">
              <stem type="MathML" block="true">
-               <math xmlns="http://www.w3.org/1998/Math/MathML">
-                 <mstyle displaystyle="true">
-                   <mi>r</mi>
-                   <mo>=</mo>
-                   <mn>1</mn>
-                   <mi>%</mi>
-                   <mi>r</mi>
-                   <mo>=</mo>
-                   <mn>1</mn>
-                   <mi>%</mi>
-                 </mstyle>
+               <math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="true">
+                 <mi>r</mi>
+                 <mo>=</mo>
+                 <mn>1</mn>
+                 <mi>%</mi>
+                 <mi>r</mi>
+                 <mo>=</mo>
+                 <mn>1</mn>
+                 <mi>%</mi>
                </math>
                <asciimath>r = 1 %
        r = 1 %</asciimath>

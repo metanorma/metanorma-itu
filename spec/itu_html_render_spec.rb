@@ -31,6 +31,26 @@ RSpec.describe "Metanorma::Itu::Html::Renderer" do
     expect(page.at("body").text).to include("ITU-T")
   end
 
+  it "draws the cover publisher mark from the logo records schema" do
+    skip "no presentation fixture" unless fixture
+
+    model = Metanorma::Itu::Document::Root.from_xml(
+      File.read(fixture, encoding: "utf-8"),
+    )
+    page = Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+
+    # The ITU cover mark resolves through the records engine: the theme's
+    # `logos` record (ITU x cover x color-light) drawn by the `cover`
+    # slot, emitted as a span whose class carries the style value.
+    logo = page.at_css(".cover-publishers span.cover-logo")
+    expect(logo).not_to be_nil,
+                        "cover drew no publisher mark (logo record unresolved)"
+    expect(logo["class"]).to eq("cover-logo cover-logo-color-light")
+    expect(logo["aria-label"]).to eq("ITU logo")
+    expect(logo.at_css("svg")).not_to be_nil, "itu-logo.svg was not inlined"
+    expect(logo.at_css("svg")["height"]).to eq("48")
+  end
+
   it "is the renderer the flavor registry resolves" do
     require "metanorma-core"
     entry = Metanorma::Core::Flavors.find(:itu)

@@ -73,35 +73,6 @@ GIT
       uniword (~> 1.7.6)
 
 GIT
-  remote: https://github.com/metanorma/metanorma-standoc
-  revision: 3fdab46a64188fa76a0a7d8c8e77e70cf3273e44
-  branch: main
-  specs:
-    metanorma-standoc (3.5.32)
-      addressable (~> 2.8)
-      asciidoctor (~> 2.0.0)
-      base64
-      concurrent-ruby
-      crass (~> 1.0.0)
-      csv
-      isodoc (~> 3.7.2)
-      leptris (~> 1.9.440)
-      metanorma-core (~> 0.2.3)
-      metanorma-document (~> 0.5.3)
-      metanorma-mirror
-      metanorma-plugin-glossarist (~> 0.5)
-      metanorma-plugin-lutaml (~> 0.7, >= 0.7.74)
-      metanorma-plugin-plantuml (~> 1.0.0)
-      metanorma-utils (~> 2.0.13)
-      moxml (~> 0.6.1)
-      png_conform (~> 0.1.7)
-      relaton (~> 3.1.1)
-      relaton-iev (~> 2.0)
-      svg_conform (~> 0.2.7)
-      uri
-      vectory (~> 0.13, >= 0.13.2)
-
-GIT
   remote: https://github.com/metanorma/metanorma-utils
   revision: e14409d87ffdfdf7d676f6195113e0762d04b043
   branch: main
@@ -120,10 +91,10 @@ GIT
 PATH
   remote: .
   specs:
-    metanorma-itu (2.9.9)
+    metanorma-itu (2.9.10)
       isodoc (>= 3.7.21)
       metanorma-iso (>= 3.4.2)
-      metanorma-standoc (>= 3.4.2)
+      metanorma-standoc (~> 3.5.42)
       plurimath (~> 0.12)
       pubid (~> 2.0.3)
       tzinfo-data
@@ -833,6 +804,29 @@ GEM
       ogc-gml (~> 1.1)
     metanorma-plugin-plantuml (1.0.17)
       asciidoctor
+    metanorma-standoc (3.5.42)
+      addressable (~> 2.8)
+      asciidoctor (~> 2.0.0)
+      base64
+      concurrent-ruby
+      crass (~> 1.0.0)
+      csv
+      isodoc (~> 3.7.2)
+      leptris (~> 1.9.440)
+      metanorma-core (~> 0.2.3)
+      metanorma-document (~> 0.5.3)
+      metanorma-mirror
+      metanorma-plugin-glossarist (~> 0.5)
+      metanorma-plugin-lutaml (~> 0.7, >= 0.7.74)
+      metanorma-plugin-plantuml (~> 1.0.0)
+      metanorma-utils (~> 2.0.13)
+      moxml (~> 0.6.1)
+      png_conform (~> 0.1.7)
+      relaton (~> 3.1.1)
+      relaton-iev (~> 2.0)
+      svg_conform (~> 0.2.7)
+      uri
+      vectory (~> 0.13, >= 0.13.2)
     metanorma-taste (1.1.31)
       lutaml-model (~> 0.8.156)
     method_source (1.1.0)
@@ -1369,7 +1363,7 @@ DEPENDENCIES
   metanorma-iso!
   metanorma-itu!
   metanorma-mirror (~> 1.0)
-  metanorma-standoc!
+  metanorma-standoc (~> 3.5.42)
   metanorma-utils!
   openssl
   pubid (~> 2.0)
@@ -1559,12 +1553,12 @@ CHECKSUMS
   metanorma-core (0.2.3)
   metanorma-document (0.5.28)
   metanorma-iso (3.5.48)
-  metanorma-itu (2.9.9)
+  metanorma-itu (2.9.10)
   metanorma-mirror (1.0.0) sha256=46bcfd1ea62b5225b031e4f8262ce4917107f65c5939ba45afaccaaf796c24d0
   metanorma-plugin-glossarist (0.5.12) sha256=9ba546a7a6d3b2a9a28ebe7b887b1bd0b91e8b20bd99dac44bcfdb6999566410
   metanorma-plugin-lutaml (0.7.89) sha256=f9257ee2169c66bb9f3949aa1722305073968edaf291ac72d3742093ba2cd8a4
   metanorma-plugin-plantuml (1.0.17) sha256=932a2d96efd9b993c8d87de3d7d49d017e3f79056962a4d54d88abd5373c38a6
-  metanorma-standoc (3.5.32)
+  metanorma-standoc (3.5.42) sha256=76061efcbaa718c6a8d9b131ecbabeea33f828aa2abb26a24cdecbac56ee1f48
   metanorma-taste (1.1.31) sha256=8e1f65b5d798cc5bbeaa53da78ebf3c9a0eea7fad1a6c8f6d3691dd1bc16c63b
   metanorma-utils (2.0.16)
   method_source (1.1.0) sha256=181301c9c45b731b4769bc81e8860e72f9161ad7d66dd99103c9ab84f560f5c5

@@ -15,7 +15,7 @@ gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
 # Revert each pin once the corresponding PR merges:
 #   - https://github.com/metanorma/metanorma-standoc/pull/1232
 #   - https://github.com/metanorma/metanorma-document/pull/45
-gem "metanorma-standoc", github: "metanorma/metanorma-standoc", branch: "main"
+gem "metanorma-standoc", "~> 3.5.42"
 # released metanorma-utils 2.0.7 predates GcBudget (utils main carries it)
 gem "metanorma-utils", github: "metanorma/metanorma-utils", branch: "main"
 gem "metanorma-document", github: "metanorma/metanorma-document", branch: "main"

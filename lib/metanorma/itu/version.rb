@@ -1,5 +1,5 @@
 module Metanorma
   module Itu
-    VERSION = "2.9.11".freeze
+    VERSION = "2.9.12".freeze
   end
 end

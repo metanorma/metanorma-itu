@@ -1300,7 +1300,7 @@ RSpec.describe Metanorma::Itu do
             </organization>
           </contributor>
           <contributor>
-          <role type='editor'>raporteur</role>
+          <role type='editor'>rapporteur</role>
             <person>
               <name>
                 <completename>Fred Flintstone</completename>
@@ -1505,7 +1505,7 @@ RSpec.describe Metanorma::Itu do
             </organization>
           </contributor>
           <contributor>
-          <role type='editor'>raporteur</role>
+          <role type='editor'>rapporteur</role>
             <person>
               <name>
                 <completename>Fred Flintstone</completename>
@@ -1840,7 +1840,7 @@ RSpec.describe Metanorma::Itu do
              </organization>
            </contributor>
            <contributor>
-             <role type='editor'>raporteur</role>
+             <role type='editor'>rapporteur</role>
              <person>
                <name>
                  <completename>Fred Flintstone</completename>

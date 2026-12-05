@@ -91,7 +91,7 @@ GIT
 PATH
   remote: .
   specs:
-    metanorma-itu (2.9.11)
+    metanorma-itu (2.9.12)
       isodoc (>= 3.7.21)
       metanorma-iso (>= 3.4.2)
       metanorma-standoc (~> 3.5.42)
@@ -1553,7 +1553,7 @@ CHECKSUMS
   metanorma-core (0.2.3)
   metanorma-document (0.5.28)
   metanorma-iso (3.5.48)
-  metanorma-itu (2.9.11)
+  metanorma-itu (2.9.12)
   metanorma-mirror (1.0.0) sha256=46bcfd1ea62b5225b031e4f8262ce4917107f65c5939ba45afaccaaf796c24d0
   metanorma-plugin-glossarist (0.5.12) sha256=9ba546a7a6d3b2a9a28ebe7b887b1bd0b91e8b20bd99dac44bcfdb6999566410
   metanorma-plugin-lutaml (0.7.89) sha256=f9257ee2169c66bb9f3949aa1722305073968edaf291ac72d3742093ba2cd8a4

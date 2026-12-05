@@ -156,8 +156,8 @@ module Metanorma
 
       def personal_role(node, contrib, suffix)
         if node.attr("role#{suffix}")&.downcase == "rapporteur"
-          add_noko_elem(contrib, "role", "raporteur", type: "editor")
-          # contrib.role "raporteur", **{ type: "editor" }
+          add_noko_elem(contrib, "role", "rapporteur", type: "editor")
+          # contrib.role "rapporteur", **{ type: "editor" }
         else
           super
         end

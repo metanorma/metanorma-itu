@@ -67,6 +67,11 @@ module IsoDoc
         @meta.ip_notice_received isoxml, out
         @meta.techreport isoxml, out
         @meta.contribution isoxml, out
+        # The metadata lookups run on a header-only document (isodoc's
+        # metadata_only_xml drops the body sections), so the annex obligation
+        # that selects the Appendix/Annex label is read here, from the full
+        # document.
+        @meta.annex_obligation = isoxml.at(ns("//annex/@obligation"))&.text
         super
       end
 

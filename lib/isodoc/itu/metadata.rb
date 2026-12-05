@@ -3,6 +3,10 @@ require_relative "metadata_date"
 module IsoDoc
   module Itu
     class Metadata < IsoDoc::Metadata
+      # The first annex's obligation, read from the body by the converter's
+      # info (the metadata lookups only see the document header).
+      attr_accessor :annex_obligation
+
       def initialize(lang, script, locale, labels)
         super
         @isodoc = IsoDoc::Itu::HtmlConvert.new({})
@@ -132,8 +136,7 @@ module IsoDoc
               set(k, dn.text)
           end
         dn = xml.at(ns("//bibdata/ext/structuredidentifier/annexid"))
-        oblig = xml.at(ns("//annex/@obligation"))&.text
-        lbl = oblig == "informative" ? @labels["appendix"] : @labels["annex"]
+        lbl = annex_obligation == "informative" ? @labels["appendix"] : @labels["annex"]
         dn and set(:annexid, @i18n.l10n("#{lbl} #{dn.text}"))
         dn = xml.at(ns("//bibdata/ext/structuredidentifier/amendment")) and
           set(:amendmentid, @i18n.l10n("#{@labels['amendment']} #{dn.text}"))

@@ -3,6 +3,10 @@
 # authoritative identifier opens the reference, the year of publication
 # follows in parentheses, and the title is emphasised.
 name: "ITU citation style"
+# A standard keeps the report form: its designation is the biblio-tag's,
+# never led into the title
+types:
+  standard: report
 scheme:
   system: name-date
   nameForm:

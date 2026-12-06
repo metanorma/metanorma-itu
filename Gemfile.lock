@@ -91,13 +91,12 @@ GIT
 PATH
   remote: .
   specs:
-    metanorma-itu (2.9.12)
+    metanorma-itu (2.9.13)
       isodoc (>= 3.7.21)
       metanorma-iso (>= 3.4.2)
-      metanorma-standoc (~> 3.5.42)
+      metanorma-standoc (~> 3.5.47)
       plurimath (~> 0.12)
       pubid (~> 2.0.3)
-      tzinfo-data
 
 GEM
   remote: https://rubygems.org/
@@ -804,7 +803,7 @@ GEM
       ogc-gml (~> 1.1)
     metanorma-plugin-plantuml (1.0.17)
       asciidoctor
-    metanorma-standoc (3.5.42)
+    metanorma-standoc (3.5.48)
       addressable (~> 2.8)
       asciidoctor (~> 2.0.0)
       base64
@@ -1223,8 +1222,6 @@ GEM
     tsort (0.2.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
-    tzinfo-data (1.2026.6)
-      tzinfo (>= 1.0.0)
     umath (0.2.4)
       lutaml-model (~> 0.8, >= 0.8.162)
       parsanol (~> 1.3, >= 1.3.134)
@@ -1553,12 +1550,12 @@ CHECKSUMS
   metanorma-core (0.2.3)
   metanorma-document (0.5.28)
   metanorma-iso (3.5.48)
-  metanorma-itu (2.9.12)
+  metanorma-itu (2.9.13)
   metanorma-mirror (1.0.0) sha256=46bcfd1ea62b5225b031e4f8262ce4917107f65c5939ba45afaccaaf796c24d0
   metanorma-plugin-glossarist (0.5.12) sha256=9ba546a7a6d3b2a9a28ebe7b887b1bd0b91e8b20bd99dac44bcfdb6999566410
   metanorma-plugin-lutaml (0.7.89) sha256=f9257ee2169c66bb9f3949aa1722305073968edaf291ac72d3742093ba2cd8a4
   metanorma-plugin-plantuml (1.0.17) sha256=932a2d96efd9b993c8d87de3d7d49d017e3f79056962a4d54d88abd5373c38a6
-  metanorma-standoc (3.5.42) sha256=76061efcbaa718c6a8d9b131ecbabeea33f828aa2abb26a24cdecbac56ee1f48
+  metanorma-standoc (3.5.48) sha256=94a305e050b7dbb5a08a464d5557de7f94d8ac38e64c48fcc031b788cd8d1b70
   metanorma-taste (1.1.31) sha256=8e1f65b5d798cc5bbeaa53da78ebf3c9a0eea7fad1a6c8f6d3691dd1bc16c63b
   metanorma-utils (2.0.16)
   method_source (1.1.0) sha256=181301c9c45b731b4769bc81e8860e72f9161ad7d66dd99103c9ab84f560f5c5
@@ -1725,7 +1722,6 @@ CHECKSUMS
   tokenizer (0.3.0) sha256=f3fea578e7a2f9a9ae22de432ea1254e22ed1fc2e58e0ee670a0273582f51520
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f
   tzinfo (2.0.6) sha256=8daf828cc77bcf7d63b0e3bdb6caa47e2272dcfaf4fbfe46f8c3a9df087a829b
-  tzinfo-data (1.2026.6) sha256=fefda3d5a0f26730d7464f2853ceb021cb2eb1f1f504da2108ea1ce5d5309670
   umath (0.2.4) sha256=ebe699935f9aacbbd028a7408bcdbb43159154b180f7c9bea112a9425292e800
   unicode-display_width (3.3.0) sha256=4b7aa66a4b11db50f6f7e98411215cd0dd10eaecb665d36eec5bcacb3fa0b613
   unicode-emoji (4.3.0) sha256=11c02fa73290378c066bb0562cd4c87d8e1b706fbbe0059ca12746a4244de8ce

@@ -24,7 +24,7 @@ gem "isodoc", github: "metanorma/isodoc", branch: "main"
 # scraper. A floating `>= 3.0.0.pre.alpha.1` (via metanorma-document) lets
 # CI resolve a newer pre-release, which wipes the vendored spec cache and
 # rewrites fixtures against live www.itu.int.
-gem "relaton", "~> 3.1.22"
+gem "relaton", "~> 3.1.24"
 gem "pubid", "~> 2.0" # 2.0.0 released; the git source now carries the 2.1 pre line
 
 # kaleidl loads the LADL label-style profile carried as data under lib/

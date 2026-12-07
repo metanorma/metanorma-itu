@@ -25,7 +25,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
   spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")
 
-  spec.add_dependency "isodoc", ">= 3.7.21"
+  spec.add_dependency "isodoc", ">= 3.7.46"
   spec.add_dependency "metanorma-iso", ">= 3.4.2"
   spec.add_dependency "metanorma-standoc", "~> 3.5.47"
   spec.add_dependency "plurimath", "~> 0.12"

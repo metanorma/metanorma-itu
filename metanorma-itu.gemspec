@@ -27,7 +27,7 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "asciidoctor"
   spec.add_dependency "isodoc", ">= 3.7.46"
-  spec.add_dependency "lutaml-model", "~> 0.8.214"
+  spec.add_dependency "lutaml-model", "~> 0.8.214", "!= 0.8.215"
   spec.add_dependency "metanorma-core"
   spec.add_dependency "metanorma-iso", ">= 3.4.2"
   spec.add_dependency "metanorma-standoc", "~> 3.5.48"

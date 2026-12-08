@@ -3,7 +3,6 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 
 gemspec
 
-gem "metanorma-core", github: "metanorma/metanorma-core", branch: "feat/flavor-table"
 gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
 gem "metanorma-utils", github: "metanorma/metanorma-utils", branch: "main"
 gem "metanorma-document", github: "metanorma/metanorma-document", branch: "main"

@@ -9,7 +9,7 @@ module IsoDoc
 
       def initialize(lang, script, locale, labels)
         super
-        @isodoc = IsoDoc::Itu::HtmlConvert.new({})
+        @isodoc = IsoDoc::Itu::WordConvert.new({})
       end
 
       def images(_isoxml, _xml)

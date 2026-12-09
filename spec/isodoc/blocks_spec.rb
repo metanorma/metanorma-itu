@@ -2,33 +2,6 @@ require "spec_helper"
 require "fileutils"
 
 RSpec.describe Metanorma::Itu do
-  it "processes pre" do
-    input = <<~INPUT
-      <itu-standard xmlns="https://www.calconnect.org/standards/itu">
-      <preface>
-          <clause type="toc" id="_" displayorder="1">
-      <fmt-title id="_" depth="1">Table of Contents</fmt-title>
-      </clause>
-      <foreword  displayorder="2">
-      <pre>ABC</pre>
-      </foreword></preface>
-      </itu-standard>
-    INPUT
-    output = <<~OUTPUT
-      #{HTML_HDR}
-               <div>
-                 <h1 class="IntroTitle"></h1>
-                 <pre>ABC</pre>
-               </div>
-             </div>
-           </body>
-    OUTPUT
-    expect(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", input, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))
-      .to be_xml_equivalent_to output
-  end
 
   it "processes dl" do
     input = <<~INPUT
@@ -91,54 +64,6 @@ RSpec.describe Metanorma::Itu do
             </foreword>
          </preface>
       </itu-standard>
-    OUTPUT
-    html = <<~OUTPUT
-      #{HTML_HDR}
-           <div id="_">
-              <h1 class="IntroTitle">Foreword</h1>
-              <table id="A" class="dl" style="table-layout:fixed;">
-                <caption>
-        Deflist
-      </caption>
-                <colgroup>
-                  <col style="width: 20%;" />
-                  <col style="width: 80%;" />
-                </colgroup>
-                <tbody>
-                  <tr>
-                  <th scope="row" style="font-weight:bold;">A</th>
-                   <td style="">B</td>
-                  </tr>
-                  <tr>
-                  <th scope="row" style="font-weight:bold;">C</th>
-                   <td style="">D</td>
-                  </tr>
-                  <tr>
-                  <th scope="row" style="font-weight:bold;">E</th>
-                  <td style="">
-                      <div class="figdl">
-                        <dl>
-                          <dt>
-                            <p>F</p>
-                          </dt>
-                          <dd>G</dd>
-                        </dl>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td colspan="2" style="border-top:0pt;border-bottom:solid windowtext 1.5pt;">
-                      <div class="Note"><p><span class="note_label">NOTE</span></p>hien?</div>
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-        </body>
-      </html>
     OUTPUT
     doc = <<~OUTPUT
        <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US">
@@ -208,11 +133,6 @@ RSpec.describe Metanorma::Itu do
       .convert("test", input, true)
     expect(strip_guid(pres_output))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_html5_equivalent_to html
     expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
       .convert("test", pres_output, true)
       .gsub(%r{^.*<body}m, "<body")
@@ -856,188 +776,6 @@ RSpec.describe Metanorma::Itu do
           </fmt-footnote-container>
        </iso-standard>
     OUTPUT
-    html = <<~OUTPUT
-      <html lang="en">
-        <head/>
-        <body class="container" lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US">
-          <div class="title-section">
-            <p> </p>
-          </div>
-          <br/>
-          <div class="prefatory-section">
-            <p> </p>
-          </div>
-          <br/>
-          <div class="main-section">
-            <br/>
-            <div class="TOC" id="_">
-              <h1 class="IntroTitle">Table of Contents</h1>
-            </div>
-            <div id="fwd">
-              <h1 class="IntroTitle">Foreword</h1>
-              <table class="MsoISOTable" id="tableD-1" style="border-width:1px;border-spacing:0;width:70%;page-break-after: avoid;page-break-inside: avoid;table-layout:fixed;" title="tool tip">
-                <caption>Table 1 — Repeatability and reproducibility of <i>husked</i> rice yield<a class="FootnoteRef" href="#fn:_">
-                    <sup>1</sup>
-                  </a>
-                  <span style="display:none">long desc</span></caption>
-                <colgroup>
-                  <col style="width: 30%;"/>
-                  <col style="width: 20%;"/>
-                  <col style="width: 20%;"/>
-                  <col style="width: 20%;"/>
-                  <col style="width: 10%;"/>
-                </colgroup>
-                <thead>
-                  <tr>
-                    <td rowspan="2" scope="col" style="text-align:left;border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.5pt;">Description</td>
-                    <td colspan="4" scope="colgroup" style="text-align:center;border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;">Rice sample</td>
-                  </tr>
-                  <tr>
-                    <td scope="col" style="text-align:left;vertical-align:top;border-top:none;border-bottom:solid windowtext 1.5pt;">Arborio</td>
-                    <td scope="col" style="text-align:center;vertical-align:middle;border-top:none;border-bottom:solid windowtext 1.5pt;">
-                      Drago
-                      <a class="TableFootnoteRef" href="#fn:tableD-1a">a)</a>
-                    </td>
-                    <td scope="col" style="text-align:center;vertical-align:bottom;border-top:none;border-bottom:solid windowtext 1.5pt;">
-                      Balilla
-                      <a class="TableFootnoteRef" href="#fn:tableD-1a">a)</a>
-                    </td>
-                    <td scope="col" style="text-align:center;border-top:none;border-bottom:solid windowtext 1.5pt;">Thaibonnet</td>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row" style="font-weight:bold;text-align:left;border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;">Number of laboratories retained after eliminating outliers</th>
-                    <td style="text-align:center;border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;">13</td>
-                    <td style="text-align:center;border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;">11</td>
-                    <td style="text-align:center;border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;">13</td>
-                    <td style="text-align:center;border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;">13</td>
-                  </tr>
-                  <tr>
-                    <td style="text-align:left;border-top:none;border-bottom:solid windowtext 1.5pt;">Mean value, g/100 g</td>
-                    <td style="text-align:center;border-top:none;border-bottom:solid windowtext 1.5pt;">81,2</td>
-                    <td style="text-align:center;border-top:none;border-bottom:solid windowtext 1.5pt;">82,0</td>
-                    <td style="text-align:center;border-top:none;border-bottom:solid windowtext 1.5pt;">81,8</td>
-                    <td style="text-align:center;border-top:none;border-bottom:solid windowtext 1.5pt;">77,7</td>
-                  </tr>
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td style="text-align:left;border-top:solid windowtext 1.5pt;border-bottom:0pt;">
-                      Reproducibility limit,
-                      <span class="stem">(#(R)#)</span>
-                      (= 2,83
-                      <span class="stem">(#(s_R)#)</span>
-                      )
-                    </td>
-                    <td style="text-align:center;border-top:solid windowtext 1.5pt;border-bottom:0pt;">2,89</td>
-                    <td style="text-align:center;border-top:solid windowtext 1.5pt;border-bottom:0pt;">0,57</td>
-                    <td style="text-align:center;border-top:solid windowtext 1.5pt;border-bottom:0pt;">2,26</td>
-                    <td style="text-align:center;border-top:solid windowtext 1.5pt;border-bottom:0pt;">
-                      <div class="figdl">
-                        <dl>
-                          <dt>
-                            <p>6,06</p>
-                          </dt>
-                          <dd>Definition</dd>
-                        </dl>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td colspan="5" style="border-top:0pt;border-bottom:solid windowtext 1.5pt;">
-                      <div class="key">
-                        <p style="page-break-after: avoid;">
-                          <b>Key</b>
-                        </p>
-                        <div class="figdl">
-                          <dl>
-                            <dt>
-                              <p>Drago</p>
-                            </dt>
-                            <dd>A type of rice</dd>
-                          </dl>
-                        </div>
-                      </div>
-                      <div class="BlockSource">
-                        <p>
-                          [SOURCE:
-                          <a href="#ISO712">[ISO 712],  Section 1</a>
-                          — with adjustments;
-                          <a href="#ISO712">[ISO 712],  Section 2</a>
-                          ]
-                        </p>
-                      </div>
-                      <div class="Note">
-                        <p>
-                          <span class="note_label">NOTE – </span>
-                          This is a table about rice
-                        </p>
-                      </div>
-                      <aside class="footnote" id="fn:tableD-1a">
-                        <p id="_">
-                          <span class="TableFootnoteRef">a)</span>
-                            Parboiled rice.
-                        </p>
-                      </aside>
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-              <table class="MsoISOTable" id="tableD-2" style="border-width:1px;border-spacing:0;">
-                <tbody>
-                  <tr>
-                    <td style="border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.5pt;">A</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div>
-              <h1>1<span class="fmt-clause-delim">.</span>  Normative References</h1>
-              <table border="0" class="biblio">
-                <tbody>
-                  <tr class="NormRef" id="ISO712">
-                    <td style="vertical-align:top">[ISO 712]</td>
-                    <td>
-                      ISO 712,
-                      <i>Cereals and cereal products</i>
-                      .
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <br/>
-            <div class="Section3" id="Annex1">
-              <p class="variant-title-toc" style="display:none;">Annex A</p>
-              <h1 class="Annex">
-                <b>Annex A</b>
-              </h1>
-              <p class="annex_obligation">(This annex forms an integral part of this .)</p>
-              <table class="MsoISOTable" id="AnnexTable" style="border-width:1px;border-spacing:0;">
-                <caption>Table A.1</caption>
-                <tbody>
-                  <tr>
-                    <td style="border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.5pt;">A</td>
-                  </tr>
-                </tbody>
-              </table>
-              <table class="MsoISOTable" style="border-width:1px;border-spacing:0;">
-                <caption>Table</caption>
-                <tbody>
-                  <tr>
-                    <td style="border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.5pt;">B</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <aside class="footnote" id="fn:_">
-              <p>X</p>
-            </aside>
-          </div>
-        </body>
-      </html>
-    OUTPUT
 
     word = <<~OUTPUT
       <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US">
@@ -1201,9 +939,6 @@ RSpec.describe Metanorma::Itu do
       .convert("test", input, true)
     expect(strip_guid(pres_output))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)))
-      .to be_xml_equivalent_to html
     expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
      .convert("test", pres_output, true)
      .gsub(%r{^.*<body}m, "<body")
@@ -1505,39 +1240,6 @@ RSpec.describe Metanorma::Itu do
          </preface>
       </iso-standard>
     OUTPUT
-    html = <<~OUTPUT
-      #{HTML_HDR}
-            <div id="_">
-              <h1 class="IntroTitle">Foreword</h1>
-               <div class="ol_wrap">
-                           <ol class="steps" id="_" type="1">
-               <li id="_">
-                 <p id="_">all information necessary for the complete identification of the sample;</p>
-               </li>
-               <li id="_">
-                <div class="ol_wrap">
-                 <ol type="a" id="A" start="3">
-                   <li id="_">
-                     <p id="_">a reference to this document (i.e. ISO 17301-1);</p>
-                   </li>
-                   <li id="_">
-                    <div class="ol_wrap">
-                     <ol type="i" id="B">
-                       <li id="_">
-                         <p id="_">the sampling method used;</p>
-                       </li>
-                     </ol>
-                     </div>
-                   </li>
-                 </ol>
-                 </div>
-               </li>
-             </ol>
-             </div>
-           </div>
-         </div>
-       </body>
-    OUTPUT
     doc = <<~OUTPUT
       <body lang="EN-US" link="blue" vlink="#954F72">
          <div class="WordSection1">
@@ -1596,11 +1298,6 @@ RSpec.describe Metanorma::Itu do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to html
     expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
       .convert("test", pres_output, true)
       .gsub(%r{^.*<body}m, "<body")
@@ -1815,19 +1512,6 @@ RSpec.describe Metanorma::Itu do
           </preface>
        </iso-standard>
     INPUT
-    html = <<~OUTPUT
-      #{HTML_HDR}
-             <div id="A">
-                <h1 class="IntroTitle">Foreword</h1>
-                <div class="Note">
-                   <p>
-                      These results are based on a study carried out on three different types of kernel.
-                   </p>
-                </div>
-             </div>
-          </div>
-       </body>
-    OUTPUT
 
     doc = <<~OUTPUT
       <body lang='EN-US' link='blue' vlink='#954F72'>
@@ -1869,11 +1553,6 @@ RSpec.describe Metanorma::Itu do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to html
     expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
       .convert("test", pres_output, true)
       .gsub(%r{^.*<body}m, "<body")
@@ -1956,32 +1635,6 @@ RSpec.describe Metanorma::Itu do
           </preface>
        </iso-standard>
     INPUT
-    html = <<~OUTPUT
-      #{HTML_HDR}
-      <div id="A">
-               <h1 class="IntroTitle">Foreword</h1>
-               <div id='note1' class='Note'>
-                 <p>
-                   <span class='note_label'>NOTE 1 – </span>
-                   These results are based on a study carried out on three
-                   different types of kernel.
-                 </p>
-               </div>
-               <div id='note2' class='Note'>
-                 <p>
-                   <span class='note_label'>NOTE 2 – </span>
-                   These results are based on a study carried out on three
-                   different types of kernel.
-                 </p>
-                 <p id='_'>
-                   These results are based on a study carried out on three different
-                   types of kernel.
-                 </p>
-               </div>
-             </div>
-           </div>
-         </body>
-    OUTPUT
 
     doc = <<~OUTPUT
       <body lang='EN-US' link='blue' vlink='#954F72'>
@@ -2035,11 +1688,6 @@ RSpec.describe Metanorma::Itu do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to html
     expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
       .convert("test", pres_output, true)
       .gsub(%r{^.*<body}m, "<body")

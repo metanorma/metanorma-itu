@@ -82,6 +82,24 @@ RSpec.describe "Metanorma::Itu::Html::Renderer" do
     expect(page.text).to include("Previously published in Lemuria.")
   end
 
+  it "keeps the bibdata title when the title paragraphs are not displayed" do
+    xml = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="itu">
+        <bibdata type="standard">
+          <title language="en" type="main">Invented widget rules</title>
+        </bibdata>
+        <sections>
+          <p class="zzSTDTitle1">Recommendation ITU-T Z.999</p>
+          <clause id="c1" displayorder="1"><fmt-title depth="1">Scope</fmt-title><p id="p1">Body text.</p></clause>
+        </sections>
+      </metanorma>
+    XML
+    model = Metanorma::Itu::Document::Root.from_xml(xml)
+    page = Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+
+    expect(page.at_css("main").text).not_to include("Recommendation ITU-T Z.999")
+  end
+
   it "is the renderer the flavor registry resolves" do
     require "metanorma-core"
     entry = Metanorma::Core::Flavors.find(:itu)

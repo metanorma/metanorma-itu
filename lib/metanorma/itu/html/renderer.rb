@@ -27,7 +27,8 @@ module Metanorma
         # (the "Recommendation ITU-T ..." line, the resolution title with
         # its place, date and title footnotes). Render those paragraphs in
         # place of the ISO title synthesized from bibdata, which carries
-        # none of them.
+        # none of them. Paragraphs without a displayorder are not
+        # displayed (isodoc leaves them out), so they do not count.
         def render_doc_title(doc)
           return nil if middle_title_paragraphs?(doc)
 
@@ -35,7 +36,9 @@ module Metanorma
         end
 
         def middle_title_paragraphs?(doc)
-          Array(safe_attr(doc.sections, :p)).any? { |p| title_paragraph?(p) }
+          Array(safe_attr(doc.sections, :p)).any? do |p|
+            title_paragraph?(p) && safe_attr(p, :displayorder)
+          end
         end
       end
     end

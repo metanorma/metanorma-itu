@@ -22,6 +22,21 @@ module Metanorma
                         :render_clause
         register_render "Metanorma::Standoc::Document::Sections::DefinitionSection",
                         :render_clause
+
+        # ITU presentation XML writes its own middle title into <sections>
+        # (the "Recommendation ITU-T ..." line, the resolution title with
+        # its place, date and title footnotes). Render those paragraphs in
+        # place of the ISO title synthesized from bibdata, which carries
+        # none of them.
+        def render_doc_title(doc)
+          return nil if middle_title_paragraphs?(doc)
+
+          super
+        end
+
+        def middle_title_paragraphs?(doc)
+          Array(safe_attr(doc.sections, :p)).any? { |p| title_paragraph?(p) }
+        end
       end
     end
   end

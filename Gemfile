@@ -9,4 +9,9 @@ gem "metanorma-document", github: "metanorma/metanorma-document", branch: "main"
 gem "isodoc", github: "metanorma/isodoc", branch: "main"
 gem "kaleidl", "~> 0.1"
 
+group :development, :test do
+  gem "rubocop-rake"
+  gem "rubocop-rspec"
+end
+
 eval_gemfile("Gemfile.devel") rescue nil

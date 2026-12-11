@@ -51,6 +51,55 @@ RSpec.describe "Metanorma::Itu::Html::Renderer" do
     expect(logo.at_css("svg")["height"]).to eq("48")
   end
 
+  # ITU presentation XML writes its own middle title at the head of
+  # <sections>: the "Recommendation ITU-T ..." line, the resolution title
+  # with its place and date and title footnotes, and the "SECTION n"
+  # supertitles. They must reach the page, not a title synthesized from
+  # bibdata.
+  it "renders the middle title paragraphs the presentation XML carries" do
+    xml = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="itu">
+        <bibdata type="standard">
+          <title language="en" type="main">Invented widget rules</title>
+          <docidentifier type="ITU" primary="true">ITU-T Z.999</docidentifier>
+        </bibdata>
+        <sections>
+          <p class="zzSTDTitle1" displayorder="1">Recommendation ITU-T Z.999</p>
+          <p class="zzSTDTitle2" displayorder="2">Invented widget rules</p>
+          <p class="zzSTDTitle2" displayorder="3"><em>(Atlantis, 2099)</em><fn id="fn1" reference="1"><p id="fnp1">Previously published in Lemuria.</p><fmt-fn-label><sup>1</sup></fmt-fn-label></fn></p>
+          <p class="supertitle" displayorder="4">SECTION 1</p>
+          <clause id="c1" displayorder="5"><fmt-title depth="1">Scope</fmt-title><p id="p1">Body text.</p></clause>
+        </sections>
+      </metanorma>
+    XML
+    model = Metanorma::Itu::Document::Root.from_xml(xml)
+    page = Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+    body = page.at_css("main").text.gsub(/\s+/, " ")
+
+    expect(body).to include("Recommendation ITU-T Z.999")
+    expect(body).to include("(Atlantis, 2099)")
+    expect(body).to include("SECTION 1")
+    expect(page.text).to include("Previously published in Lemuria.")
+  end
+
+  it "keeps the bibdata title when the title paragraphs are not displayed" do
+    xml = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="itu">
+        <bibdata type="standard">
+          <title language="en" type="main">Invented widget rules</title>
+        </bibdata>
+        <sections>
+          <p class="zzSTDTitle1">Recommendation ITU-T Z.999</p>
+          <clause id="c1" displayorder="1"><fmt-title depth="1">Scope</fmt-title><p id="p1">Body text.</p></clause>
+        </sections>
+      </metanorma>
+    XML
+    model = Metanorma::Itu::Document::Root.from_xml(xml)
+    page = Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+
+    expect(page.at_css("main").text).not_to include("Recommendation ITU-T Z.999")
+  end
+
   it "is the renderer the flavor registry resolves" do
     require "metanorma-core"
     entry = Metanorma::Core::Flavors.find(:itu)

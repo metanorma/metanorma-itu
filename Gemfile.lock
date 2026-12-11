@@ -106,7 +106,7 @@ PATH
     metanorma-itu (2.9.3)
       metanorma-iso (>= 3.4.2)
       metanorma-standoc (>= 3.4.2)
-      pubid (~> 2.0)
+      pubid (~> 2.0.3)
       twitter_cldr (>= 3.0.0)
       tzinfo-data
 
@@ -768,19 +768,19 @@ GEM
       bigdecimal (>= 3.0)
     paint (2.3.0)
     parallel (1.28.0)
-    parsanol (1.3.114)
+    parsanol (1.3.151)
       rb_sys (~> 0.9.39)
-    parsanol (1.3.114-aarch64-linux)
-    parsanol (1.3.114-aarch64-linux-musl)
-    parsanol (1.3.114-arm-linux)
-    parsanol (1.3.114-arm-linux-musl)
-    parsanol (1.3.114-arm64-darwin)
-    parsanol (1.3.114-x64-mingw-ucrt)
-    parsanol (1.3.114-x64-mingw32)
+    parsanol (1.3.151-aarch64-linux)
+    parsanol (1.3.151-aarch64-linux-musl)
+    parsanol (1.3.151-arm-linux)
+    parsanol (1.3.151-arm-linux-musl)
+    parsanol (1.3.151-arm64-darwin)
+    parsanol (1.3.151-x64-mingw-ucrt)
+    parsanol (1.3.151-x64-mingw32)
       rb_sys (~> 0.9.39)
-    parsanol (1.3.114-x86_64-darwin)
-    parsanol (1.3.114-x86_64-linux)
-    parsanol (1.3.114-x86_64-linux-musl)
+    parsanol (1.3.151-x86_64-darwin)
+    parsanol (1.3.151-x86_64-linux)
+    parsanol (1.3.151-x86_64-linux-musl)
     parser (3.3.12.0)
       ast (~> 2.4.1)
       racc
@@ -821,10 +821,10 @@ GEM
     psych (5.2.6)
       date
       stringio
-    pubid (2.0.0)
+    pubid (2.0.37)
+      benchmark
       lutaml-model (~> 0.8)
-      parsanol (>= 1.3.62)
-      parslet
+      parsanol (~> 1.3.122)
     public_suffix (7.0.5)
     racc (1.8.1)
     rack (3.2.7)
@@ -1449,17 +1449,17 @@ CHECKSUMS
   ox (2.14.29) sha256=206736d5a8dade9dca10cf72022bc157ad6ca3eecaba3853918426ed88e12dc2
   paint (2.3.0) sha256=327d623e4038619d5bd99ae5db07973859cd78400c7f0329eea283cef8e83be5
   parallel (1.28.0) sha256=33e6de1484baf2524792d178b0913fc8eb94c628d6cfe45599ad4458c638c970
-  parsanol (1.3.114) sha256=0f41c7a3914627f3f5080f8e5094aa6316a22d9f3aec91bd3a7a80ce000f7b94
-  parsanol (1.3.114-aarch64-linux) sha256=777f61fa6dbad9ef8d4027c2130ba5dfdbec284c0e82016169bb3f8f8a6c388d
-  parsanol (1.3.114-aarch64-linux-musl) sha256=a06efa14d8543da3a6a328ae9db6f4214fe8feb4706c8cbbaeb1dd81f031ab66
-  parsanol (1.3.114-arm-linux) sha256=1e014bc15920346116d8be6a00fdbe0ae272d398814f96a3d2ea350791f6193c
-  parsanol (1.3.114-arm-linux-musl) sha256=3e7444d2a2b3b0f2dc4ddb10d764653dc66e7544db014adb5b888e3f454e8407
-  parsanol (1.3.114-arm64-darwin) sha256=1a2334e6201eac44dfe6b61a01b5ecd945fbb0123b480037c296aaf0c18ff9ce
-  parsanol (1.3.114-x64-mingw-ucrt) sha256=3de15997f1bb21082709c8382d42731bd1d300920bd9dc6e6bec94cc5136b3ea
-  parsanol (1.3.114-x64-mingw32) sha256=c55b6bf4db15af8f0b0eee2946648398fc531b54c4712ea00302ff5d4ec85c2b
-  parsanol (1.3.114-x86_64-darwin) sha256=0726d5adbcfde9f02d9a1fed05fb7e270786258265a853098a85d138e4c3128a
-  parsanol (1.3.114-x86_64-linux) sha256=e51f4209bb68f18d4913836c4483ea23f403f76219c19b678966bb01c023d67f
-  parsanol (1.3.114-x86_64-linux-musl) sha256=6c5ed27a2b050a9c0dc2e00c1cdd15cf378874b1cfd68affb4bd105a022dbdea
+  parsanol (1.3.151) sha256=90679e278361114d6a26afabae83bf025643d7432fb7363fd8b2b83792e47589
+  parsanol (1.3.151-aarch64-linux) sha256=3aa5339b011b00e6197ced523446d5e0f71fb78901fa9d7fae2f9fe6e90cde28
+  parsanol (1.3.151-aarch64-linux-musl) sha256=139fc53ff967beea2aa6d269c24f442d3d29013d48eb0ad33eebf2ae0f1602bf
+  parsanol (1.3.151-arm-linux) sha256=8ef4d7cd927dc822b2e751ec6dce229adf414db0158569e696875c4c06191420
+  parsanol (1.3.151-arm-linux-musl) sha256=39ccc5902bc38b758c8895d428c5f12a77429fb411be3f28d65b13e0d110020f
+  parsanol (1.3.151-arm64-darwin) sha256=a59d998204c5b68098516e82927bea4516edf758d96f19a930669a3c56233c38
+  parsanol (1.3.151-x64-mingw-ucrt) sha256=7b5a11daa47dbfc6184fafe7a8868bb3ffb348b7bfb9f21a9232a30c6c7b27a3
+  parsanol (1.3.151-x64-mingw32) sha256=505145a0a1d8b24c587b9e6d74a3dbaa4f4b8dfafc98c5a95b2f16e81eafa3d2
+  parsanol (1.3.151-x86_64-darwin) sha256=63655fccb22adc940b69b4872b2c010769bcefd1713bbe03bb17b112f640d3b5
+  parsanol (1.3.151-x86_64-linux) sha256=f3fc565718cac121a96e93fd24764fd01805c8d883d98d904be5fb1a6f93d355
+  parsanol (1.3.151-x86_64-linux-musl) sha256=66a8236b38aecbe32d5d4d928957aaf4e06e4b23ad1dd68236b0c05cb42cfe7e
   parser (3.3.12.0) sha256=21a6d7f755d5a24dfbdc6e6b772e4e879a52e7631a88bc5a3a134606052c9828
   parslet (2.0.0) sha256=d45130695d39b43d7e6a91f4d2ec66b388a8d822bae38de9b4de9a5fbde1f606
   plane1converter (0.0.1) sha256=86c5dd19ba46c013c0e1780499657702a21d75e05611275714db2dc3773703a9
@@ -1472,7 +1472,7 @@ CHECKSUMS
   prism (1.9.0) sha256=7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85
   pry (0.16.0) sha256=d76c69065698ed1f85e717bd33d7942c38a50868f6b0673c636192b3d1b6054e
   psych (5.2.6) sha256=814328aa5dcb6d604d32126a20bc1cbcf05521a5b49dbb1a8b30a07e580f316e
-  pubid (2.0.0) sha256=02d857be0544a7885945d68e39c54b64f91bfbc8986f44bb4e26566ca231794f
+  pubid (2.0.37) sha256=c2c452583c441b82d5545e1e136a028243cab2b057a468ba2f590ace361a40f2
   public_suffix (7.0.5) sha256=1a8bb08f1bbea19228d3bed6e5ed908d1cb4f7c2726d18bd9cadf60bc676f623
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rack (3.2.7) sha256=93e13e1c24f93556671d85d2d79fa228c3485815c50d7e2f265b5330c6528fb7

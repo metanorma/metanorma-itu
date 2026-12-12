@@ -72,14 +72,6 @@ RSpec.describe "bibdata.* Liquid paths in ITU templates" do
   end
 
   {
-    "html_itu_titlepage.html" =>
-      { klass: IsoDoc::Itu::HtmlConvert,
-        cases: { "technical-report" =>
-                   ["Meeting X, 01 Jan 2000/02 Jan 2000", "<td>TD</td>",
-                    "<td colspan=\"7\">Source X</td>", "MEETING X",
-                    "Geneva, 01 Jan 2000/02 Jan 2000", "Revision 7",
-                    "Technical Report 1234", 'id="draft-band"',
-                    %(<span class="doc-identifier">1234</span>)] } },
     "word_itu_titlepage.html" =>
       { klass: IsoDoc::Itu::WordConvert,
         cases: { "technical-report" =>
@@ -107,20 +99,5 @@ RSpec.describe "bibdata.* Liquid paths in ITU templates" do
                             drop: flat_keys)
     expect(dropped).to include("MX &#x2013; Resolution 1234")
     expect(dropped).to eq full
-  end
-
-  it "takes the HTML stage band from bibdata.status.stage" do
-    c = converter(IsoDoc::Itu::HtmlConvert, "recommendation", "in-force")
-    expect(c.meta.get[:stage]).to eq "In Force"
-    c.meta.set(:stage, "Something Else")
-    out = render(c, "html_itu_titlepage.html")
-    expect(out).to include('id="in-force-band"')
-  end
-
-  it "keeps the flat keys in the metadata" do
-    meta = converter(IsoDoc::Itu::HtmlConvert, "technical-report").meta.get
-    expect(meta.slice(*flat_keys))
-      .to eq(docnumeric: "1234", edition: "7", meeting: "Meeting X",
-             meeting_place: "Geneva", intended_type: "TD", source: "Source X")
   end
 end

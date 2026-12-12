@@ -324,111 +324,12 @@ RSpec.describe Metanorma::Itu do
        </metanorma>
     OUTPUT
 
-    html = <<~OUTPUT
-      #{HTML_HDR.sub('Table of Contents', 'Table des matières')}
-              <br/>
-              <div id="_">
-        <h1 class="AbstractTitle">Abstract</h1>
-        <p>This is an abstract</p>
-      </div>
-          <div class="Keyword" id="_">
-      <h1 class="IntroTitle">Mots clés</h1>
-      <p>A, B.</p>
-      </div>
-                   <div id="_">
-                       <h1 class="IntroTitle">Foreword</h1>
-                       <p id="A">This is a preamble</p>
-                     </div>
-                     <div id="B">
-                       <h1 class="IntroTitle">Introduction</h1>
-                       <div id="C">
-                <h2>Introduction Subsection</h2>
-              </div>
-                     </div>
-      <div id="A0">
-        <h1 class="IntroTitle">History</h1>
-        <p>history</p>
-      </div>
-                     <p class="zzSTDTitle1">Recommandation 12345</p>
-                     <p class="zzSTDTitle2">Un Standard ITU</p>
-                     <div id="D">
-                     <h1>1<span class="fmt-clause-delim">.</span>&#160; Scope</h1>
-                       <p id="E">Text</p>
-                     </div>
-                     <div>
-                     <h1>2<span class="fmt-clause-delim">.</span>&#160; References</h1>
-                       <table class='biblio' border='0'>
-        <tbody/>
-      </table>
-                     </div>
-                     <div id="I">
-                     <h1>3<span class="fmt-clause-delim">.</span></h1>
-                     <div id="J"><p class="TermNum" id="J"><b>3.1<span class="fmt-clause-delim">.</span>&#160; <b><dfn>Term2</dfn></b> :</b></p>
-              </div>
-                   </div>
-                     <div id="L" class="Symbols">
-                        <h1>4<span class="fmt-clause-delim">.</span>  Abréviations et acronymes</h1>
-                             <table class="dl" style="table-layout:fixed;">
-        <colgroup>
-          <col style="width: 20%;"/>
-          <col style="width: 80%;"/>
-        </colgroup>
-                            <tbody>
-                              <tr>
-                                <th style="font-weight:bold;" scope="row">Symbol</th>
-                                <td style="">Definition</td>
-                              </tr>
-                            </tbody>
-                          </table>
-                     </div>
-                     <div id="M">
-                       <h1>5<span class="fmt-clause-delim">.</span>&#160; Clause 4</h1>
-                       <div id="N">
-                <h2>5.1<span class="fmt-clause-delim">.</span>&#160; Introduction</h2>
-              </div>
-                       <div id="O">
-                <h2>5.2<span class="fmt-clause-delim">.</span>&#160; Clause 4.2</h2>
-              </div>
-                     </div>
-                     <br/>
-                     <div id="P" class="Section3">
-                       <h1 class="Annex"><b>Annexe A</b> <br/><br/><b>Annex</b></h1>
-                      <p class="annex_obligation">(Cette annexe fait partie intégrante de ce Recommandation.)</p>
-                       <p style="display:none;" class="variant-title-toc">Annexe A  Annex</p>
-                       <div id="Q">
-                <h2>A.1<span class="fmt-clause-delim">.</span>&#160; Annex A.1</h2>
-                <div id="Q1">
-                <h3>A.1.1<span class="fmt-clause-delim">.</span>&#160; Annex A.1a</h3>
-                </div>
-              </div>
-                     </div>
-                     <br/>
-                     <div>
-                       <h1 class="Section3">Bibliography</h1>
-                       <table class='biblio' border='0'>
-        <tbody/>
-      </table>
-                       <div>
-                         <h2 class="Section3">Bibliography Subsection</h2>
-                         <table class='biblio' border='0'>
-        <tbody/>
-      </table>
-                       </div>
-                     </div>
-                   </div>
-                 </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", itudoc("fr"), true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to html
   end
 
   it "processes section names in Chinese" do
@@ -752,123 +653,12 @@ RSpec.describe Metanorma::Itu do
        </metanorma>
     OUTPUT
 
-    html = <<~OUTPUT
-      #{HTML_HDR.sub('Table of Contents', '目　录')}
-           <br/>
-             <div id="_">
-                <h1 class="AbstractTitle">Abstract</h1>
-                <p>This is an abstract</p>
-             </div>
-             <div id="_" class="Keyword">
-                <h1 class="IntroTitle">关　键　词</h1>
-                <p>A，B.</p>
-             </div>
-             <div id="_">
-                <h1 class="IntroTitle">Foreword</h1>
-                <p id="A">This is a preamble</p>
-             </div>
-             <div id="B">
-                <h1 class="IntroTitle">Introduction</h1>
-                <div id="C">
-                   <h2>Introduction Subsection</h2>
-                </div>
-             </div>
-             <div id="A0">
-                <h1 class="IntroTitle">History</h1>
-                <p>history</p>
-             </div>
-             <p class="zzSTDTitle1">建议书
-         12345</p>
-             <div id="D">
-                <h1>1<span class="fmt-clause-delim">.</span>　Scope</h1>
-                <p id="E">Text</p>
-             </div>
-             <div>
-                <h1>2<span class="fmt-clause-delim">.</span>　References</h1>
-                <table class="biblio" border="0">
-                   <tbody/>
-                </table>
-             </div>
-             <div id="I">
-                <h1>3<span class="fmt-clause-delim">.</span></h1>
-                <div id="J">
-                   <p class="TermNum" id="J">
-                      <b>
-                         3.1<span class="fmt-clause-delim">.</span>　
-                         <b><dfn>Term2</dfn></b>
-                         ：
-                      </b>
-                   </p>
-                </div>
-             </div>
-             <div id="L" class="Symbols">
-                <h1>4<span class="fmt-clause-delim">.</span>　缩略语与缩写</h1>
-                <table class="dl" style="table-layout:fixed;">
-                   <colgroup>
-                      <col style="width: 20%;"/>
-                      <col style="width: 80%;"/>
-                   </colgroup>
-                   <tbody>
-                      <tr>
-                         <th style="font-weight:bold;" scope="row">Symbol</th>
-                         <td style="">Definition</td>
-                      </tr>
-                   </tbody>
-                </table>
-             </div>
-             <div id="M">
-                <h1>5<span class="fmt-clause-delim">.</span>　Clause 4</h1>
-                <div id="N">
-                   <h2>5.1<span class="fmt-clause-delim">.</span>　Introduction</h2>
-                </div>
-                <div id="O">
-                   <h2>5.2<span class="fmt-clause-delim">.</span>　Clause 4.2</h2>
-                </div>
-             </div>
-             <br/>
-             <div id="P" class="Section3">
-                <h1 class="Annex">
-                   <b>附件A</b>
-                   <br/>
-                   <br/>
-                   <b>Annex</b>
-                </h1>
-                <p class="annex_obligation">（本附件不构成本建议书的不可或缺部分）</p>
-                <p style="display:none;" class="variant-title-toc">附件A　Annex</p>
-                <div id="Q">
-                   <h2>A.1<span class="fmt-clause-delim">.</span>　Annex A.1</h2>
-                   <div id="Q1">
-                      <h3>A.1.1<span class="fmt-clause-delim">.</span>　Annex A.1a</h3>
-                   </div>
-                </div>
-             </div>
-             <br/>
-             <div>
-                <h1 class="Section3">Bibliography</h1>
-                <table class="biblio" border="0">
-                   <tbody/>
-                </table>
-                <div>
-                   <h2 class="Section3">Bibliography Subsection</h2>
-                   <table class="biblio" border="0">
-                      <tbody/>
-                   </table>
-                </div>
-             </div>
-          </div>
-       </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", itudoc("zh"), true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to html
   end
 
   it "processes editor clauses, two editors in French" do

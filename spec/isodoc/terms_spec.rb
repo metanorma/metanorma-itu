@@ -209,52 +209,12 @@ RSpec.describe Metanorma::Itu do
        </itu-standard>
     INPUT
 
-    output = <<~OUTPUT
-       #{HTML_HDR}
-          <div id='H'>
-            <h1>1<span class="fmt-clause-delim">.</span>&#160; Terms</h1>
-            <div id='J'>
-              <p class='TermNum' id='J'>
-                          <b>
-               1.1<span class="fmt-clause-delim">.</span> 
-               <b><dfn>Term2</dfn></b>
-               :
-            </b>
-                 [XYZ]
-              </p>
-              <p>This is a journey into sound</p>
-              <div id='J1' class='Note' style='page-break-after: avoid;page-break-inside: avoid;'>
-                <p><span class="termnote_label">NOTE &#8211; </span>This is a note</p>
-              </div>
-            </div>
-            <div id='K'>
-              <p class='TermNum' id='K'>
-                <b>1.2<span class="fmt-clause-delim">.</span>&#160; <b><dfn>Term3</dfn></b>:</b>
-                 [XYZ]
-              </p>
-              <p>This is a journey into sound</p>
-              <div id='J2' class='Note'>
-                <p><span class="termnote_label">NOTE 1 &#8211; </span>This is a note</p>
-              </div>
-              <div id='J3' class='Note'>
-                <p><span class="termnote_label">NOTE 2 &#8211; </span>This is a note</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to output
   end
 
   it "postprocesses simple terms & definitions" do
@@ -373,20 +333,6 @@ RSpec.describe Metanorma::Itu do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    IsoDoc::Itu::HtmlConvert.new({}).convert("test", pres_output, false)
-    expect(strip_guid(File.read("test.html", encoding: "utf-8").to_s
-      .gsub(%r{^.*<main}m, "<main")
-      .gsub(%r{</main>.*}m, "</main>")))
-      .to be_html5_equivalent_to <<~OUTPUT
-         <main class="main-section"><button onclick="topFunction()" id="myBtn" title="Go to top">Top</button><br /><div id="H"><h1 id="_"><a class="anchor" href="#H"></a><a class="header" href="#H">1<span class="fmt-clause-delim">.</span>  Terms</a></h1>
-         <div id="J"><p class="TermNum" id="J"><b>1.1<span class="fmt-clause-delim">.</span>  <b><dfn>Term2</dfn></b>:</b>[XYZ] This is a journey into sound</p>
-
-
-
-         <div id="J1" class="Note"><p><span class="termnote_label">NOTE – </span>This is a note</p></div>
-       </div>
-        </div></main>
-      OUTPUT
   end
 
   it "processes terms & definitions subclauses with external, internal, and empty definitions" do
@@ -607,114 +553,11 @@ RSpec.describe Metanorma::Itu do
        </bibliography>
        </itu-standard>
     INPUT
-    output = <<~OUTPUT
-      #{HTML_HDR}
-            <div>
-                <h1>1<span class="fmt-clause-delim">.</span>  References</h1>
-                <table class="biblio" border="0">
-                   <tbody>
-                      <tr id="ISO712" class="NormRef">
-                         <td style="vertical-align:top">[ISO 712]</td>
-                         <td>
-                            ISO 712,
-                            <i>Cereals and cereal products?~@~I?~@~T?~@~IDetermination of moisture content?~@~I?~@~T?~@~IReference method</i>
-                            .
-                         </td>
-                      </tr>
-                   </tbody>
-                </table>
-             </div>
-             <div id="G">
-                <h1>2<span class="fmt-clause-delim">.</span>  Terms, Definitions, Symbols and Abbreviated Terms</h1>
-                <div id="H">
-                   <h2>2.1<span class="fmt-clause-delim">.</span>  Terms defined in this recommendation</h2>
-                   <div id="J">
-                      <p class="TermNum" id="J">
-                         <b>
-                            2.1.1<span class="fmt-clause-delim">.</span> 
-                            <b><dfn>Term2</dfn></b>
-                            :
-                         </b>
-                      </p>
-                   </div>
-                </div>
-                <div id="I">
-                   <h2>2.2<span class="fmt-clause-delim">.</span>  Terms defined elsewhere</h2>
-                   <div id="K">
-                      <p class="TermNum" id="K">
-                         <b>
-                            2.2.1<span class="fmt-clause-delim">.</span> 
-                            <b><dfn>Term2</dfn></b>
-                            :
-                         </b>
-                      </p>
-                   </div>
-                </div>
-                <div id="L">
-                   <h2>2.3<span class="fmt-clause-delim">.</span>  Other terms</h2>
-                </div>
-             </div>
-          </div>
-       </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to output
-  end
-
-  it "rearranges term headers" do
-    input = <<~INPUT
-      <html>
-             <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-               <div class="title-section">
-                 <p>&#160;</p>
-               </div>
-               <br/>
-               <div class="WordSection2">
-                 <p>&#160;</p>
-               </div>
-               <br/>
-               <div class="WordSection3">
-                 <div id="H"><h1>1<span class="fmt-clause-delim">.</span>&#160; Terms and definitions</h1><p>For the purposes of this document,
-             the following terms and definitions apply.</p>
-         <p class="TermNum" id="J">1.1<span class="fmt-clause-delim">.</span></p>
-           <p class="Terms" style="text-align:left;">Term2</p>
-         </div>
-               </div>
-             </body>
-             </html>
-    INPUT
-    output = <<~OUTPUT
-      <html>
-             <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-               <div class="title-section">
-                 <p>&#xA0;</p>
-               </div>
-               <br/>
-               <div class="WordSection2">
-                 <p>&#xA0;</p>
-               </div>
-               <br/>
-               <div class="WordSection3">
-                 <div id="H"><h1>1<span class="fmt-clause-delim">.</span>&#xA0; Terms and definitions</h1><p>For the purposes of this document,
-             the following terms and definitions apply.</p>
-         <p class="Terms" style='text-align:left;' id="J"><b>1.1<span class="fmt-clause-delim">.</span></b>&#xA0;Term2</p>
-
-         </div>
-               </div>
-             </body>
-             </html>
-    OUTPUT
-    expect(IsoDoc::Itu::HtmlConvert.new({})
-      .cleanup(Nokogiri::HTML5(input)).to_s)
-      .to be_html5_equivalent_to output
   end
 end

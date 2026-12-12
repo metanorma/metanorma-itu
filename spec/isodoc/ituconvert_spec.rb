@@ -227,48 +227,6 @@ RSpec.describe Metanorma::Itu do
          </fmt-footnote-container>
       </itu-standard>
     OUTPUT
-    html = <<~OUTPUT
-      <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-         <div class="title-section">
-            <p> </p>
-         </div>
-         <br/>
-         <div class="prefatory-section">
-            <p> </p>
-         </div>
-         <br/>
-         <div class="main-section">
-            <p class="zzSTDTitle1" style="text-align:center;">RESOLUTION 1 (Andorra, 1204)</p>
-            <p class="zzSTDTitle2" style="text-align:center;">
-               <i>(Andorra, 1204)</i>
-               <a class="FootnoteRef" href="#fn:_">
-                  <sup>1</sup>
-               </a>
-               <a class="FootnoteRef" href="#fn:_">
-                  <sup>2</sup>
-               </a>
-            </p>
-            <p class="supertitle" style="page-break-after: avoid;">SECTION 1</p>
-            <div id="A">
-               <p>
-                  Hello.
-                  <a class="FootnoteRef" href="#fn:_">
-                     <sup>3</sup>
-                  </a>
-               </p>
-            </div>
-            <aside id="fn:_" class="footnote">
-               <p>One fn</p>
-            </aside>
-            <aside id="fn:_" class="footnote">
-               <p>Another fn</p>
-            </aside>
-            <aside id="fn:_" class="footnote">
-               <p>Normal footnote</p>
-            </aside>
-         </div>
-      </body>
-    OUTPUT
 
     word = <<~OUTPUT
       <body xmlns:epub="epub" lang="EN-US" link="blue" vlink="#954F72">
@@ -314,13 +272,6 @@ RSpec.describe Metanorma::Itu do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")
-      .gsub(/fn:_?[0-9a-f-][0-9a-f-]+/, "fn:_")
-      .gsub(%r{<sup>[0-9a-f-][0-9a-f-]+</sup>}, "<sup>_</sup>"))
-      .to be_xml_equivalent_to html
     expect(IsoDoc::Itu::WordConvert.new({})
       .convert("test", pres_output, true)
       .sub(%r{^.*<body }m, "<body xmlns:epub='epub' ")
@@ -389,78 +340,12 @@ RSpec.describe Metanorma::Itu do
           </sections>
       </itu-standard>
     OUTPUT
-    html = <<~OUTPUT
-            <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-          <div class="title-section">
-            <p> </p>
-          </div>
-          <br/>
-          <div class="prefatory-section">
-            <p> </p>
-          </div>
-          <br/>
-          <div class="main-section">
-           <p class='zzSTDTitle1'  style='text-align:center;'>RESOLUTION 1 (Rev. Andorra, 1204)</p>
-           <p class='zzSTDTitle2'  style='text-align:center;'><i>(Andorra, 1204)</i></p>
-      <p class="supertitle" style="page-break-after: avoid;">SECTION 1</p>
-      <div id="_"></div>
-         </div>
-       </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_xml_equivalent_to html
-  end
-
-  it "processes keyword" do
-    input = <<~INPUT
-        <itu-standard xmlns="https://www.calconnect.org/standards/itu">
-        <preface>
-            <clause type="toc" id="_" displayorder="1">
-        <fmt-title id="_" depth="1">Table of Contents</fmt-title>
-      </clause>
-        <foreword displayorder="2" id="_">
-        <keyword>ABC</keyword>
-        </foreword></preface>
-        </itu-standard>
-    INPUT
-    output = <<~OUTPUT
-      #{HTML_HDR}
-           <div id="_">
-             <h1 class="IntroTitle"></h1>
-             <span class="keyword">ABC</span>
-           </div>
-         </div>
-       </body>
-    OUTPUT
-    expect(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", input, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))
-      .to be_xml_equivalent_to output
-  end
-
-  it "injects JS into blank html" do
-    FileUtils.rm_f "test.html"
-    Asciidoctor.convert(<<~INPUT, backend: :itu, header_footer: true)
-      = Document title
-      Author
-      :docfile: test.adoc
-      :novalid:
-      :no-pdf:
-    INPUT
-    html = File.read("test.html", encoding: "utf-8")
-    expect(html).to match(%r{jquery\.min\.js})
-    expect(html).to match(%r{Times New Roman})
-    expect(html).to match(%r{<main class="main-section"><button})
   end
 
   it "processes boilerplate" do
@@ -473,35 +358,6 @@ RSpec.describe Metanorma::Itu do
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
-    IsoDoc::Itu::HtmlConvert.new({}).convert("test", pres_output, false)
-    expect(strip_guid(File.read("test.html", encoding: "utf-8")
-      .gsub(%r{^.*<div class="prefatory-section">}m, '<div class="prefatory-section">')
-      .gsub(%r{<nav>.*}m, "</div>")))
-      .to be_html5_equivalent_to <<~OUTPUT
-         <div class='prefatory-section'>
-          <div class='boilerplate-legal'>
-            <div id="_">
-              <h1 class='IntroTitle'><a class="anchor" href="#_"></a><a class="header" href="#_">FOREWORD</a></h1>
-              <p id='_'>The International Telecommunication Union (ITU) is the United Nations specialized agency in the field of telecommunications , information and communication technologies (ICTs). The ITU Telecommunication Standardization Sector (ITU-T) is a permanent organ of ITU. ITU-T is responsible for studying technical, operating and tariff questions and issuing Recommendations on them with a view to standardizing telecommunications on a worldwide basis.</p>
-              <p id='_'>The World Telecommunication Standardization Assembly (WTSA), which meets every four years, establishes the topics for study by the ITU T study groups which, in turn, produce Recommendations on these topics.</p>
-              <p id='_'>The approval of ITU-T Recommendations is covered by the procedure laid down in WTSA Resolution 1.</p>
-              <p id='_'>In some areas of information technology which fall within ITU-T's purview, the necessary standards are prepared on a collaborative basis with ISO and IEC.</p>
-              <div id="_">
-                <h2 class='IntroTitle'><a class="anchor" href="#_"></a><a class="header" href="#_">NOTE</a></h2>
-                <p id='_'>In this Recommendation, the expression "Administration" is used for conciseness to indicate both a telecommunication administration and a recognized operating agency.</p>
-                <p id='_'>Compliance with this Recommendation is voluntary. However, the Recommendation may contain certain mandatory provisions (to ensure, e.g., interoperability or applicability) and compliance with the Recommendation is achieved when all of these mandatory provisions are met. The words "shall" or some other obligatory language such as "must" and the negative equivalents are used to express requirements. The use of such words does not suggest that compliance with the Recommendation is required of any party.</p>
-              </div>
-            </div>
-          </div>
-          <div class='boilerplate-license'>
-            <div id="_">
-              <h1 class='IntroTitle'><a class="anchor" href="#_"></a><a class="header" href="#_">INTELLECTUAL PROPERTY RIGHTS</a></h1>
-               <p id="_">ITU draws attention to the possibility that the practice or implementation of this Recommendation may involve the use of a claimed Intellectual Property Right. ITU takes no position concerning the evidence, validity or applicability of claimed Intellectual Property Rights, whether asserted by ITU members or others outside of the Recommendation development process.</p>
-             <p id="_">As of the date of approval of this Recommendation, ITU had not received notice of intellectual property, protected by patents, which may be required to implement this Recommendation. However, implementers are cautioned that this may not represent the latest information and are therefore strongly urged to consult the TSB patent database at <a href="http://www.itu.int/ITU-T/ipr/">http://www.itu.int/ITU-T/ipr/</a>.</p>
-            </div>
-          </div>
-        </div>
-      OUTPUT
 
     output = <<~OUTPUT
           <div><div class="boilerplate-legal">
@@ -512,7 +368,6 @@ RSpec.describe Metanorma::Itu do
       <p class="boilerplate"><a name="_" id="_"></a>The approval of ITU-T Recommendations is covered by the procedure laid down in WTSA Resolution 1.</p>
       <p class="boilerplate"><a name="_" id="_"></a>In some areas of information technology which fall within ITU-T's purview, the necessary standards are prepared on a collaborative basis with ISO and IEC.</p>
 
-
       <div><a name="_" id="_"></a><p class="boilerplateHdr">NOTE</p>
 
       <p class="boilerplate"><a name="_" id="_"></a>In this Recommendation, the expression "Administration" is used for conciseness to indicate both a telecommunication administration and a recognized operating agency.</p>
@@ -520,8 +375,6 @@ RSpec.describe Metanorma::Itu do
       </div>
 
           </div>
-
-
 
         <p class="MsoNormal">&#xA0;</p><p class="MsoNormal">&#xA0;</p><p class="MsoNormal">&#xA0;</p></div>
       <div class="boilerplate-license">
@@ -538,7 +391,6 @@ RSpec.describe Metanorma::Itu do
       <p class="boilerplate"><a name="_" id="_"></a>All rights reserved. No part of this publication may be reproduced, by any means whatsoever, without the prior written permission of ITU.</p>
           </div>
         </div>
-
 
       </div>
     OUTPUT

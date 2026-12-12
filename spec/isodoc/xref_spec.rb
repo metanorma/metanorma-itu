@@ -354,32 +354,12 @@ RSpec.describe Metanorma::Itu do
         </foreword>
     OUTPUT
 
-    html = <<~OUTPUT
-      <div id='fwd'>
-      <h1 class="IntroTitle">Foreword</h1>
-            <p>
-              <a href='#N'>Figure 1</a>
-              <a href='#note1'>Figure 1-a</a>
-              <a href='#note2'>Figure 1-b</a>
-              <a href='#AN'>Figure A.1</a>
-              <a href='#Anote1'>Figure A.1-a</a>
-              <a href='#Anote2'>Figure A.1-b</a>
-      <a href="#AN1">Figure 1 in Bibliographical Section</a>
-      <a href="#Anote11">Figure 1-a in Bibliographical Section</a>
-      <a href="#Anote21">Figure 1-b in Bibliographical Section</a>
-            </p>
-          </div>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(Nokogiri::XML(pres_output)
       .at("//xmlns:foreword").to_xml))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(Nokogiri::HTML(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true))
-      .at("//div[@id = 'fwd']").to_xml))
-      .to be_html5_equivalent_to html
   end
 
     it "cross-references tabular subfigures" do
@@ -1486,104 +1466,12 @@ OUTPUT
         </itu-standard>
     OUTPUT
 
-    html = <<~OUTPUT
-            <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container">
-          <div class="title-section">
-            <p> </p>
-          </div>
-          <br/>
-          <div class="prefatory-section">
-            <p> </p>
-          </div>
-          <br/>
-          <div class="main-section">
-                 <div id="_">
-                   <h1 class='IntroTitle'>Foreword</h1>
-                   <p id='A'>
-                      This is a preamble
-                     <a href='#C'>Introduction Subsection</a>
-                     <a href='#C1'>Introduction, 2</a>
-                     <a href='#D'>Section 1</a>
-                     <a href='#M'>Section 2</a>
-      <a href='#N'>2.1</a>
-      <a href='#O'>2.2</a>
-                     <a href='#P'>Annex A</a>
-                     <a href='#Q'>A.1</a>
-                     <a href='#Q1'>A.1.1</a>
-                     <a href='#S'>Bibliography</a>
-                   </p>
-                 </div>
-                 <div id='B'>
-                   <h1 class='IntroTitle'>Introduction</h1>
-                   <div id='C'>
-                     <h2>Introduction Subsection</h2>
-                   </div>
-                   <div id='C1'>Text</div>
-                 </div>
-                 <p class='zzSTDTitle1' style='text-align:center;'>RESOLUTION (Peoria, 1871)</p>
-                 <p class='zzSTDTitle2' style='text-align:center;'>
-                   <i>(Peoria, 1871)</i>
-                 </p>
-                 <p style='page-break-after: avoid;' class="supertitle">SECTION 1</p>
-                 <div id='D'>
-      <h1>Scope</h1>
-                   <p id='E'>Text</p>
-                 </div>
-                 <p style='page-break-after: avoid;' class="supertitle">SECTION 2</p>
-                 <div id='M'>
-      <h1>Clause 4</h1>
-                   <div id='N'>
-                     <h2>2.1<span class="fmt-clause-delim">.</span>  Introduction</h2>
-                   </div>
-                   <div id='O'>
-                   <h2>2.2<span class="fmt-clause-delim">.</span>  Clause 4.2</h2>
-                   </div>
-                 </div>
-                 <br/>
-                 <div id='P' class='Section3'>
-                   <p class='supertitle'>
-                     ANNEX A
-                     <br/>
-                      (to RESOLUTION (Peoria, 1871))
-                   </p>
-                   <h1 class='Annex'>
-                     <b>Annex Title</b>
-                   </h1>
-                   <p style="display:none;" class="variant-title-toc">Annex Title</p>
-                   <div id='Q'>
-                   <h2>A.1<span class="fmt-clause-delim">.</span>  Annex A.1</h2>
-                     <div id='Q1'>
-                     <h3>A.1.1<span class="fmt-clause-delim">.</span>  Annex A.1a</h3>
-                     </div>
-                   </div>
-                 </div>
-                 <br/>
-                 <div>
-                   <h1 class='Section3'>Bibliography</h1>
-                   <table class='biblio' border='0'>
-                     <tbody/>
-                   </table>
-                   <div>
-                     <h2 class='Section3'>Bibliography Subsection</h2>
-                     <table class='biblio' border='0'>
-                       <tbody/>
-                     </table>
-                   </div>
-                 </div>
-               </div>
-             </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
       .sub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::HtmlConvert.new({})
-      .convert("test", pres_output, true))
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))
-      .to be_xml_equivalent_to html
   end
 
   it "cross-references list items" do

@@ -29,6 +29,47 @@ RSpec.describe Metanorma::Itu::Processor do
     expect(IsoDoc::Itu::WordConvert).not_to have_received(:new)
   end
 
+  it "feeds :docx and the legacy formats from the presentation XML" do
+    expect(%i[docx doc html pdf].map { |e| processor.use_presentation_xml(e) })
+      .to all(be true)
+  end
+
+  it "does not feed :xml from the presentation XML" do
+    expect(processor.use_presentation_xml(:xml)).to be false
+  end
+
+  context "when :docx converts real presentation XML" do
+    let(:body) do
+      input = <<~INPUT
+        #{ASCIIDOC_BLANK_HDR}
+        == Scope
+
+        This Recommendation covers a sample.
+
+        == Definitions
+
+        === term
+
+        Def.
+      INPUT
+      semantic = processor.input_to_isodoc(input, nil)
+      presxml = IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+        .convert("test", semantic, true)
+      File.write("test.presentation.xml", presxml)
+      processor.output(nil, "test.presentation.xml", "test.docx", :docx)
+      Zip::File.open("test.docx") { |z| z.read("word/document.xml") }
+    end
+
+    it "writes a DOCX zip" do
+      body
+      expect(File.binread("test.docx", 2)).to eq "PK"
+    end
+
+    it "keeps the term definition and body paragraphs" do
+      expect(body).to include("Def.", "This Recommendation covers a sample.")
+    end
+  end
+
   it "keeps :doc on the legacy WordConvert" do
     legacy = instance_double(IsoDoc::Itu::WordConvert, convert: nil)
     allow(IsoDoc::Itu::WordConvert).to receive(:new).and_return(legacy)
@@ -61,5 +102,4 @@ RSpec.describe Metanorma::Itu::Processor do
     expect(strip_guid(processor.input_to_isodoc(input, nil)))
       .to be_xml_equivalent_to strip_guid(output)
   end
-
 end

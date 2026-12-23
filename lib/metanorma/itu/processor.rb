@@ -19,6 +19,14 @@ module Metanorma
         )
       end
 
+      # Metanorma::Docx reads presentation XML: without this the compile
+      # hands :docx the semantic XML, which has no fmt-* renderings.
+      def use_presentation_xml(ext)
+        return true if ext == :docx
+
+        super
+      end
+
       def fonts_manifest
         {
           "Arial" => nil,

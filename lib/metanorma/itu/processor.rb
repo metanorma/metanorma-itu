@@ -1,4 +1,5 @@
 require "metanorma/processor"
+require "metanorma/docx"
 
 module Metanorma
   module Itu
@@ -13,8 +14,17 @@ module Metanorma
         super.merge(
           html: "html",
           doc: "doc",
+          docx: "docx",
           pdf: "pdf",
         )
+      end
+
+      # Metanorma::Docx reads presentation XML: without this the compile
+      # hands :docx the semantic XML, which has no fmt-* renderings.
+      def use_presentation_xml(ext)
+        return true if ext == :docx
+
+        super
       end
 
       def fonts_manifest
@@ -47,6 +57,8 @@ module Metanorma
         when :doc
           IsoDoc::Itu::WordConvert.new(options).convert(inname, isodoc_node,
                                                         nil, outname)
+        when :docx
+          Metanorma::Docx.convert(isodoc_node || inname, outname)
         when :pdf
           IsoDoc::Itu::PdfConvert.new(options).convert(inname, isodoc_node,
                                                        nil, outname)

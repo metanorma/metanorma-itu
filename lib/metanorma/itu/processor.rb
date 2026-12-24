@@ -20,9 +20,9 @@ module Metanorma
       end
 
       # Metanorma::Docx reads presentation XML: without this the compile
-      # hands :docx the semantic XML, which has no fmt-* renderings.
+      # hands :doc and :docx the semantic XML, which has no fmt-* renderings.
       def use_presentation_xml(ext)
-        return true if ext == :docx
+        return true if %i[doc docx].include?(ext)
 
         super
       end
@@ -54,10 +54,9 @@ module Metanorma
                   script: options[:script] || "Latn",
                   fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
-        when :doc
-          IsoDoc::Itu::WordConvert.new(options).convert(inname, isodoc_node,
-                                                        nil, outname)
-        when :docx
+        when :doc, :docx
+          # :doc is another name for :docx: the file is a DOCX package
+          # whatever its extension.
           Metanorma::Docx.convert(isodoc_node || inname, outname)
         when :pdf
           IsoDoc::Itu::PdfConvert.new(options).convert(inname, isodoc_node,

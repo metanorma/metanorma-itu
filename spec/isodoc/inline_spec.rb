@@ -308,10 +308,6 @@ RSpec.describe Metanorma::Itu do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-
-    FileUtils.rm_f "test.doc"
-    IsoDoc::Itu::WordConvert.new({}).convert("test", pres_output, false)
-    expect(File.exist?("test.doc")).to be true
   end
 
   it "processes eref types" do
@@ -412,7 +408,7 @@ RSpec.describe Metanorma::Itu do
       .to be_xml_equivalent_to output
   end
 
-  it "processes erefs and xrefs and links (Word)" do
+  it "processes erefs and xrefs and links" do
     input = <<~INPUT
       <iso-standard xmlns="http://riboseinc.com/isoxml">
           <preface><foreword>
@@ -509,65 +505,12 @@ RSpec.describe Metanorma::Itu do
           </bibliography>
       </iso-standard>
     OUTPUT
-    output = <<~OUTPUT
-          <body lang="EN-US" link="blue" vlink="#954F72">
-        <div class="WordSection1">
-          <p> </p>
-        </div>
-        <p class="section-break">
-          <br clear="all" class="section"/>
-        </p>
-        <div class="WordSection2">
-          <p class="page-break">
-            <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-          </p>
-          <div id="_" class="TOC">
-            <p class="zzContents">Table of Contents</p>
-            <p style="tab-stops:right 17.0cm"><span style="mso-tab-count:1">  </span><b>Page</b></p>
-          </div>
-          <div id="_">
-            <h1 class="IntroTitle">Foreword</h1>
-            <p>
-              <sup>
-                <a href="#ISO712">A</a>
-              </sup>
-              <a href="#ISO712">A</a>
-              <a href="#http_1_1">Requirement <tt>/req/core/http</tt></a>
-              <a href="http://www.example.com">Test</a>
-              <a href="http://www.example.com">http://www.example.com</a>
-            </p>
-          </div>
-          <p> </p>
-        </div>
-        <p class="section-break">
-          <br clear="all" class="section"/>
-        </p>
-        <div class="WordSection3">
-          <div>
-            <h1>1<span class="fmt-clause-delim">.</span><span style="mso-tab-count:1">  </span>References</h1>
-            <table class="biblio" border="0">
-              <tbody>
-                <tr id="ISO712" class="NormRef">
-                  <td style="vertical-align:top">[ISO 712]</td>
-                  <td>ISO 712, <i>Cereals and cereal products</i>.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_html4_equivalent_to output
   end
 
   it "formats URIs" do
@@ -747,101 +690,12 @@ RSpec.describe Metanorma::Itu do
           </bibliography>
       </iso-standard>
     OUTPUT
-    word = <<~OUTPUT
-          <body lang="EN-US" link="blue" vlink="#954F72">
-         <div class="WordSection1">
-            <p> </p>
-         </div>
-         <p class="section-break">
-            <br clear="all" class="section"/>
-         </p>
-         <div class="WordSection2">
-            <div class="authority">
-               <div class="boilerplate-copyright">
-                  <p>
-                     <a href="http://www.example.com">http://www.example.com</a>
-                  </p>
-               </div>
-            </div>
-            <p class="page-break">
-               <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-            </p>
-            <div id="_" class="TOC">
-               <p class="zzContents">Table of Contents</p>
-               <p style="tab-stops:right 17.0cm"><span style="mso-tab-count:1">  </span><b>Page</b></p>
-            </div>
-            <div id="A">
-               <h1 class="IntroTitle">Foreword</h1>
-               <p>
-                  <a href="http://www.example.com">http://www.example.com</a>
-               </p>
-            </div>
-            <p> </p>
-         </div>
-         <p class="section-break">
-            <br clear="all" class="section"/>
-         </p>
-         <div class="WordSection3">
-            <div>
-               <h1>
-                  1<span class="fmt-clause-delim">.</span><span style="mso-tab-count:1">  </span>
-                  References
-               </h1>
-               <table class="biblio" border="0">
-                  <tbody>
-                     <tr id="ISO712" class="NormRef">
-                        <td style="vertical-align:top">[ISO 712]</td>
-                        <td>
-                           ISO 712 (2019),
-                           <span style="font-variant:small-caps;">Standard No I.C.C 167</span>
-                           .
-                           <i>Determination of the protein content in cereal and cereal products for food and animal feeding stuffs according to the Dumas combustion method</i>
-                           (see
-                           <a href="http://www.icc.or.at" class="url">http://www.icc.or.at</a>
-                           ).
-                        </td>
-                     </tr>
-                  </tbody>
-               </table>
-            </div>
-            <div id="B">
-               <h1>2<span class="fmt-clause-delim">.</span></h1>
-               <p>
-                  <a href="http://www.example.com" class="url">http://www.example.com</a>
-               </p>
-               <p>
-                  <a href="http://www.example.com">Word</a>
-               </p>
-               <p>
-                  <a href="http://www.example.com" class="url">
-                     <tt>http://www.example.com</tt>
-                  </a>
-               </p>
-            </div>
-            <p class="page-break">
-               <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-            </p>
-            <div id="C" class="Section3">
-            <p style="display:none;" class="variant-title-toc">Annex A</p>
-               <h1 class="Annex">
-                  <b>Annex A</b>
-               </h1>
-               <p class="annex_obligation">(This annex forms an integral part of this .)</p>
-            </div>
-         </div>
-      </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_html4_equivalent_to word
   end
 
   it "localises numbers in MathML" do

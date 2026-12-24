@@ -2037,18 +2037,22 @@ RSpec.describe Metanorma::Itu do
       .to be_xml_equivalent_to strip_guid(output)
   end
 
-  it "uses default fonts (Word)" do
+  it "writes the .doc output as a DOCX package" do
+    FileUtils.rm_f "test.doc"
     Asciidoctor.convert(<<~INPUT, *OPTIONS)
       = Document title
       Author
       :docfile: test.adoc
       :no-pdf:
       :novalid:
+
+      == Scope
+
+      This Recommendation covers a sample.
     INPUT
-    html = File.read("test.doc", encoding: "utf-8")
-    expect(html).to match(%r[\bpre[^{]+\{[^}]+font-family: "Courier New", monospace;]m)
-    expect(html).to match(%r[ div[^{]+\{[^}]+font-family: "Times New Roman", serif;]m)
-    expect(html).to match(%r[h1 \{[^}]+font-family: "Times New Roman", serif;]m)
+    expect(File.binread("test.doc", 2)).to eq "PK"
+    body = Zip::File.open("test.doc") { |z| z.read("word/document.xml") }
+    expect(body).to include("This Recommendation covers a sample.")
   end
 
   it "processes stem blocks" do

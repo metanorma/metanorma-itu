@@ -2,32 +2,6 @@ require "spec_helper"
 require "fileutils"
 
 RSpec.describe Metanorma::Itu do
-  it "processes history and source clauses (Word)" do
-    input = <<~INPUT
-      <iso-standard xmlns="http://riboseinc.com/isoxml">
-      <preface>
-      <clause type="history" id="H" displayorder="1"><fmt-title id="_">History</fmt-title></clause>
-      <clause type="source" id="I" displayorder="2"><fmt-title id="_">Source</fmt-title></clause>
-      </preface>
-      </iso-standard>
-    INPUT
-    output = <<~OUTPUT
-          <div class='WordSection2'>
-        <div id='H' class="history">
-          <h1 class='IntroTitle'>History</h1>
-        </div>
-        <div id='I' class="source">
-          <h1 class='IntroTitle'>Source</h1>
-        </div>
-        <p>&#160;</p>
-      </div>
-    OUTPUT
-    expect(Nokogiri::HTML(IsoDoc::Itu::WordConvert.new({})
-      .convert("test", input, true))
-      .at("//div[@class='WordSection2']").to_xhtml)
-     .to be_html4_equivalent_to output
-  end
-
   it "processes annexes and appendixes" do
     input = <<~INPUT
              <metanorma xmlns="http://riboseinc.com/isoxml">
@@ -942,102 +916,6 @@ RSpec.describe Metanorma::Itu do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-  end
-
-  it "processes history tables (Word)" do
-    FileUtils.rm_f "test.doc"
-    IsoDoc::Itu::WordConvert.new({}).convert("test", <<~INPUT, false)
-            <iso-standard xmlns="http://riboseinc.com/isoxml">
-            <preface><clause id="_history" obligation="normative" displayorder="1">
-        <fmt-title id="_">History</fmt-title>
-        <table id="_5c4d4e85-b6b0-4f34-b1ed-57d28c4e88d4">
-        <fmt-name id="_">Table 1</fmt-name>
-        <tbody>
-          <tr id="_">
-            <td id="_" align="left">Edition</td>
-            <td id="_" align="left">Recommendation</td>
-            <td id="_" align="left">Approval</td>
-            <td id="_" align="left">Study Group</td>
-            <td id="_" align="left">Unique ID<fn reference="a)" id="F1" target="FF1">
-        <p original-id="_8a4ff03f-e7a6-4430-939d-1b7b0ffa60e9">To access the Recommendation, type the URL <fmt-link target="http://handle.itu.int/"/> in the address field of your web browser, followed by the Recommendation?~@~Ys unique ID. For example, <fmt-link target="http://handle.itu.int/11.1002/1000/11830-en"/></p><fmt-fn-label><semx source="F1">a)</semx></fmt-fn-label>
-      </fn>.</td>
-          </tr>
-      <tr id="_">
-            <td id="_" align="left">1.0</td>
-            <td id="_" align="left">ITU-T G.650</td>
-            <td id="_" align="left">1993-03-12</td>
-            <td id="_" align="left">XV</td>
-            <td id="_" align="left">
-              <fmt-link target="http://handle.itu.int/11.1002/1000/879">11.1002/1000/879</link>
-            </td>
-          </tr>
-          </tbody>
-          <fmt-footnote-container>
-          <fmt-fn-body id="FF1"><fmt-fn-label><semx source="F1">a)</semx></fmt-fn-label>
-            <p id="_8a4ff03f-e7a6-4430-939d-1b7b0ffa60e9">To access the Recommendation, type the URL <fmt-link target="http://handle.itu.int/"/> in the address field of your web browser, followed by the Recommendation?~@~Ys unique ID. For example, <fmt-link target="http://handle.itu.int/11.1002/1000/11830-en"/></p>
-          </fmt-fn-body>
-          </fmt-footnote-container>
-          </table>
-          </clause>
-          </preface>
-          </iso-standard>
-    INPUT
-    expect(File.exist?("test.doc")).to be true
-    html = File.read("test.doc", encoding: "UTF-8")
-    expect(html
-      .gsub(%r{.*<p class="h1Preface">History</p>}m,
-            '<div><p class="h1Preface">History</p>')
-      .sub(%r{</table>.*$}m, "</table></div></div>"))
-      .to be_xml_equivalent_to <<~OUTPUT
-       <div>
-          <p class="h1Preface">History</p>
-          <p class="TableTitle" style="text-align:center;">Table 1</p>
-          <div align="center" class="table_container">
-             <table class="MsoNormalTable" style="mso-table-anchor-horizontal:column;mso-table-overlap:never;border-spacing:0;border-width:1px;">
-                <a name="_5c4d4e85-b6b0-4f34-b1ed-57d28c4e88d4" id="_5c4d4e85-b6b0-4f34-b1ed-57d28c4e88d4"></a>
-                <tbody>
-                   <tr>
-                      <td valign="top" align="left" style="">Edition</td>
-                      <td valign="top" align="left" style="">Recommendation</td>
-                      <td valign="top" align="left" style="">Approval</td>
-                      <td valign="top" align="left" style="">Study Group</td>
-                      <td valign="top" align="left" style="">
-                         Unique ID
-                         <a href="#ftn_5c4d4e85-b6b0-4f34-b1ed-57d28c4e88d4a)" class="TableFootnoteRef">a)</a>
-                         .
-                      </td>
-                   </tr>
-                   <tr>
-                      <td valign="top" align="left" style="">1.0</td>
-                      <td valign="top" align="left" style="">ITU-T G.650</td>
-                      <td valign="top" align="left" style="">1993-03-12</td>
-                      <td valign="top" align="left" style="">XV</td>
-                      <td valign="top" align="left" style="">
-                         <a href="http://handle.itu.int/11.1002/1000/879">11.1002/1000/879</a>
-                      </td>
-                   </tr>
-                </tbody>
-                <tfoot>
-                   <tr>
-                      <td colspan="5" style="">
-                         <div class="TableFootnote">
-                            <a name="ftn_5c4d4e85-b6b0-4f34-b1ed-57d28c4e88d4a)" id="ftn_5c4d4e85-b6b0-4f34-b1ed-57d28c4e88d4a)"></a>
-                            <span class="TableFootnoteRef">a)</span>
-                            <p class="TableFootnote">
-                               <a name="_8a4ff03f-e7a6-4430-939d-1b7b0ffa60e9" id="_8a4ff03f-e7a6-4430-939d-1b7b0ffa60e9"></a>
-                               To access the Recommendation, type the URL
-                               <a href="http://handle.itu.int/">http://handle.itu.int/</a>
-                               in the address field of your web browser, followed by the Recommendation?~@~Ys unique ID. For example,
-                               <a href="http://handle.itu.int/11.1002/1000/11830-en">http://handle.itu.int/11.1002/1000/11830-en</a>
-                            </p>
-                         </div>
-                      </td>
-                   </tr>
-                </tfoot>
-             </table>
-          </div>
-       </div>
-      OUTPUT
   end
 
   it "processes editor clauses, one editor" do

@@ -95,8 +95,15 @@ module IsoDoc
 
         def add_style(css_class, declarations)
           id, name = identity(css_class, declarations.to_h["mso-style-name"])
-          style = @styles[id] ||= { name: name, declarations: [] }
+          style = @styles[id] ||= { name: free_name(name, id),
+                                    declarations: [] }
           style[:declarations] += declarations
+        end
+
+        # Word keeps one style of each name: the stylesheets give the four
+        # zzSTDTitle classes the same one.
+        def free_name(name, id)
+          @styles.any? { |_, style| style[:name] == name } ? id : name
         end
 
         def identity(css_class, style_name)

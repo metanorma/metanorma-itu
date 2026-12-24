@@ -49,6 +49,8 @@ p.annex_obligation, li.annex_obligation, div.annex_obligation
         font-family:$bodyfont;
         mso-fareast-font-family:"Times New Roman";
         mso-ansi-language:EN-US;}
+p.BiblioNote, li.BiblioNote, div.BiblioNote
+	{margin-left:108.0pt;}
 p.Biblio, li.Biblio, div.Biblio, p.NormRef, li.NormRef, div.NormRef
 	{mso-style-unhide:no;
 	mso-style-qformat:yes;
@@ -56,11 +58,12 @@ p.Biblio, li.Biblio, div.Biblio, p.NormRef, li.NormRef, div.NormRef
 	margin-top:6.0pt;
 	margin-right:0cm;
 	margin-bottom:0cm;
-	margin-left:39.7pt;
+	margin-left:108.0pt;
 	margin-bottom:.0001pt;
-	text-indent:-39.7pt;
+	text-indent:-108.0pt;
 	mso-pagination:widow-orphan;
-	tab-stops:39.7pt 59.55pt 79.4pt 99.25pt;
+	text-align:left;
+	tab-stops:108.0pt;
 	mso-layout-grid-align:none;
 	punctuation-wrap:simple;
 	text-autospace:none;
@@ -135,6 +138,18 @@ p.AdmonitionTitle, p.RecommendationTitle
         mso-fareast-font-family:$bodyfont;
         mso-bidi-font-family:$bodyfont;
         mso-ansi-language:EN-GB;}
+p.Tableheading
+	{mso-style-name:"Table heading";
+	mso-style-parent:"Table body";
+	margin-top:3.0pt;
+	margin-right:0cm;
+	margin-bottom:3.0pt;
+	margin-left:0cm;
+	text-align:center;
+	page-break-after:avoid;
+	font-size:10.0pt;
+	font-family:$bodyfont;
+	font-weight:bold;}
 p.TableTitle, p.ListTitle
 	{mso-style-unhide:no;
 	mso-style-qformat:yes;
@@ -322,7 +337,8 @@ p.BiblioTitle, li.BiblioTitle, div.BiblioTitle
 	mso-bidi-font-family:$headerfont;
 	mso-ansi-language:EN-GB;
 	font-weight:bold;
-	mso-bidi-font-weight:normal;}
+	mso-bidi-font-weight:normal;
+	page-break-before:always;}
 p.Definition, li.Definition, div.Definition
 	{mso-style-name:Definition;
 	mso-style-priority:9;
@@ -502,6 +518,7 @@ p.zzContents, li.zzContents, div.zzContents
 	mso-pagination:widow-orphan;
 	page-break-after:avoid;
 	mso-hyphenate:none;
+	text-align:center;
 	tab-stops:20.15pt;
 	font-size:14.0pt;
 	mso-bidi-font-size:11.0pt;
@@ -1058,7 +1075,7 @@ div.coverpage_warning
           font-size:$footnotefontsize;
 }
 
-.example-title {
+p.example-title, .example-title {
 font-weight: bold;
 margin-left: 0pt;
 }

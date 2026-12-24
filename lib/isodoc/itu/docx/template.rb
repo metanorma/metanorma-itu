@@ -26,11 +26,18 @@ module IsoDoc
         CONTENT_TYPES = {
           "document" => "document.main", "styles" => "styles",
           "numbering" => "numbering", "settings" => "settings",
-          "header1" => "header", "footer1" => "footer"
+          "header1" => "header", "header2" => "header",
+          "header3" => "header", "footer1" => "footer", "footer2" => "footer"
         }.freeze
 
-        HEADER_RID = "rId10"
-        FOOTER_RID = "rId11"
+        # The header and footer parts and their relationship ids.
+        RUNNING = {
+          header_even: ["header1", "rId10"],
+          header_default: ["header2", "rId11"],
+          header_first: ["header3", "rId12"],
+          footer_even: ["footer1", "rId13"],
+          footer_default: ["footer2", "rId14"],
+        }.freeze
 
         # Styles that are Word's own rather than read from the stylesheets.
         CHARACTER_STYLES = {
@@ -40,8 +47,14 @@ module IsoDoc
                           "w:hAnsi=\"Courier New\" w:cs=\"Courier New\"/>",
         }.freeze
 
-        def initialize(layout)
+        CHARACTER_STYLE_NAMES = {
+          "FootnoteReference" => "footnote reference",
+        }.freeze
+
+        # +running_lines+ holds the paragraphs of each part of RUNNING.
+        def initialize(layout, running_lines)
           @layout = layout
+          @running_lines = running_lines
           @stylesheet = layout.stylesheet
         end
 
@@ -61,10 +74,17 @@ module IsoDoc
             "word/document.xml" => document,
             "word/styles.xml" => styles,
             "word/numbering.xml" => Numbering.new(@stylesheet.lists).to_xml,
-            "word/settings.xml" => "<w:settings #{NAMESPACES}/>",
-            "word/header1.xml" => running_part("hdr", "Header"),
-            "word/footer1.xml" => running_part("ftr", "Footer"),
-          )
+            "word/settings.xml" => "<w:settings #{NAMESPACES}>" \
+                                   "<w:evenAndOddHeaders/></w:settings>",
+          ).merge(running_parts)
+        end
+
+        def running_parts
+          RUNNING.to_h do |key, (part, _)|
+            element = key.start_with?("header") ? "hdr" : "ftr"
+            ["word/#{part}.xml", "<w:#{element} #{NAMESPACES}>" \
+                                 "#{@running_lines.fetch(key)}</w:#{element}>"]
+          end
         end
 
         def package_parts
@@ -101,15 +121,10 @@ module IsoDoc
         def document_rels
           relationships([["rId1", "styles", "styles.xml"],
                          ["rId2", "numbering", "numbering.xml"],
-                         ["rId3", "settings", "settings.xml"],
-                         [HEADER_RID, "header", "header1.xml"],
-                         [FOOTER_RID, "footer", "footer1.xml"]])
-        end
-
-        # The header and footer are filled in at conversion.
-        def running_part(element, style)
-          "<w:#{element} #{NAMESPACES}><w:p><w:pPr><w:pStyle " \
-            "w:val=\"#{style}\"/></w:pPr></w:p></w:#{element}>"
+                         ["rId3", "settings", "settings.xml"]] +
+                        RUNNING.map do |key, (part, rid)|
+                          [rid, key.to_s.split("_").first, "#{part}.xml"]
+                        end)
         end
 
         def document
@@ -130,8 +145,9 @@ module IsoDoc
         end
 
         def running_references
-          %w[header footer].zip([HEADER_RID, FOOTER_RID]).map do |kind, rid|
-            "<w:#{kind}Reference w:type=\"default\" r:id=\"#{rid}\"/>"
+          RUNNING.map do |key, (_, rid)|
+            kind, type = key.to_s.split("_")
+            "<w:#{kind}Reference w:type=\"#{type}\" r:id=\"#{rid}\"/>"
           end.join
         end
 
@@ -153,6 +169,7 @@ module IsoDoc
 
         def paragraph_style(id, style)
           css = Ooxml.expand(style[:declarations])
+          clear_inherited_tabs(id, css)
           default = id == "Normal" ? " w:default=\"1\"" : ""
           based = id == "Normal" ? "" : "<w:basedOn w:val=\"Normal\"/>"
           "<w:style w:type=\"paragraph\" w:styleId=\"#{id}\"#{default}>" \
@@ -161,9 +178,25 @@ module IsoDoc
             "<w:rPr>#{Ooxml.run_properties(css)}</w:rPr></w:style>"
         end
 
+        # A tab-stops declaration replaces the stops of the parent style,
+        # where Word adds a style's stops to those it inherits.
+        def clear_inherited_tabs(id, css)
+          return if id == "Normal" || css["tab-stops"].nil?
+
+          extra = normal_tabs - css["tab-stops"].split
+          cleared = extra.map { |stop| "clear #{stop} " }.join
+          css["tab-stops"] = "#{cleared}left #{css['tab-stops']}"
+        end
+
+        def normal_tabs
+          @normal_tabs ||= @stylesheet.styles.dig("Normal", :declarations)
+            .to_h["tab-stops"].to_s.split
+        end
+
         def character_style(id, properties)
+          name = CHARACTER_STYLE_NAMES.fetch(id, id)
           "<w:style w:type=\"character\" w:styleId=\"#{id}\">" \
-            "<w:name w:val=\"#{id}\"/><w:rPr>#{properties}</w:rPr></w:style>"
+            "<w:name w:val=\"#{name}\"/><w:rPr>#{properties}</w:rPr></w:style>"
         end
       end
     end

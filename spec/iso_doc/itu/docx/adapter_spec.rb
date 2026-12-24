@@ -1,4 +1,5 @@
 require "spec_helper"
+require "open3"
 require "zip"
 require "isodoc/itu/docx/adapter"
 
@@ -47,7 +48,7 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
     presxml = edited(presxml, &edit) if edit
     described_class.new.convert(presxml, "test.docx")
     Zip::File.open("test.docx") do |zip|
-      %w[document styles numbering header1 footer1].to_h do |name|
+      %w[document styles numbering header2 footer1 footer2].to_h do |name|
         [name, Nokogiri::XML(zip.read("word/#{name}.xml"))]
       end
     end
@@ -183,11 +184,14 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
     end
 
     it "writes the legacy running footer" do
-      expect(texts(docx["footer1"].root)).to eq "Rec. ITU-T 1000-E (10/2018)"
+      expect(%w[footer1 footer2].map { |f| texts(docx[f].root) })
+        .to eq ["1Rec. ITU-T 1000-E (10/2018)", "Rec. ITU-T 1000-E (10/2018)1"]
     end
 
     it "numbers the footer pages with a field" do
-      expect(docx["footer1"].at("//w:instrText", ns).text.strip).to eq "PAGE"
+      expect(%w[footer1 footer2]
+        .map { |f| docx[f].at("//w:instrText", ns).text.strip })
+        .to eq %w[PAGE PAGE]
     end
   end
 
@@ -325,16 +329,59 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
   context "with a contribution" do
     let(:docx) { parts("contribution") }
 
-    it "has no title page" do
-      expect(docx["document"].xpath("//w:sectPr", ns).size).to eq 2
+    it "is one section, without a title page" do
+      expect(docx["document"].xpath("//w:sectPr", ns).size).to eq 1
     end
 
     # The legacy header puts the document number in a no-proof span, as
     # it does the cached page number "2"; only the page number goes.
     it "keeps the document number in the running header" do
-      words = texts(docx["header1"].root).split
+      words = texts(docx["header2"].root).split
       expect(words).to include(a_string_including("1000"))
         .and(satisfy { |w| !w.include?("2") })
+    end
+  end
+
+  # metanorma deletes IsoDoc::WordConvert (metanorma#2134); metanorma-iso
+  # still subclasses it, so the adapter must not load ISO's Word converter.
+  context "without IsoDoc::WordConvert" do
+    def lib
+      File.expand_path("../../../../lib", __dir__)
+    end
+
+    # Runs +code+ in a Ruby where no isodoc/word_convert.rb can load.
+    def without_word_convert(code)
+      script = <<~RUBY
+        $LOAD_PATH.each do |dir|
+          path = File.join(dir, "isodoc/word_convert.rb")
+          $LOADED_FEATURES << path if File.exist?(path)
+        end
+        #{code}
+      RUBY
+      gemfile = ENV.fetch("BUNDLE_GEMFILE") do
+        File.expand_path("../../../../Gemfile", __dir__)
+      end
+      Open3.capture2e({ "BUNDLE_GEMFILE" => gemfile }, RbConfig.ruby,
+                      "-rbundler/setup", "-I", lib, "-e", script)
+    end
+
+    def convert_in_subprocess
+      File.write("test.presentation.xml",
+                 presentation_xml("recommendation", ""))
+      out, = without_word_convert(<<~RUBY)
+        require "metanorma-itu"
+        require "isodoc/itu/docx/adapter"
+        IsoDoc::Itu::Docx::Adapter.new
+          .convert("test.presentation.xml", "test.docx")
+        puts "word_convert=\#{!!defined?(IsoDoc::WordConvert)}"
+        puts "package=\#{File.binread("test.docx", 2)}"
+      RUBY
+      out.lines.map(&:chomp)
+    end
+
+    it "loads the adapter and writes a DOCX" do
+      expect(convert_in_subprocess)
+        .to include("word_convert=false", "package=PK")
     end
   end
 end

@@ -1,47 +1,64 @@
 # frozen_string_literal: true
 
 require "nokogiri"
+require_relative "paragraphs"
 
 module IsoDoc
   module Itu
     module Docx
-      # The running header and footer texts of the body pages: the h2 and
-      # f2 parts of the legacy html/header.html, filled with the document's
-      # metadata.
+      # The running headers and footers: the parts of the legacy
+      # html/header.html that the @page rules name, filled with the
+      # document's metadata, their tabs and page number fields kept. The
+      # front matter and body parts (ef2 and ef3, f2 and f3) are the same,
+      # so both sections share one set.
       class RunningLines
-        attr_reader :header, :footer
+        PARTS = { header_even: "eh2", header_default: "h2",
+                  header_first: "fh2", footer_even: "ef2",
+                  footer_default: "f2" }.freeze
 
-        def initialize(meta)
-          html = Nokogiri::HTML(meta.render("header.html"))
-          @header = part(html, "h2")
-          @footer = part(html, "f2")
+        # A PAGE field as Word writes it to HTML: its marks in conditional
+        # comments, the page number cached between them.
+        MARK = "<!--\\[if\\ssupportFields\\]>(?:(?!-->).)*"
+        FIELD = /#{MARK}field-begin(?:(?!-->).)*-->.*?
+                 #{MARK}field-end(?:(?!-->).)*-->/mx
+
+        def initialize(meta, stylesheet)
+          @html = Nokogiri::HTML(with_fields(meta.render("header.html")))
+          @paragraphs = Paragraphs.new(stylesheet)
+        end
+
+        # The paragraphs of each part, as WordprocessingML.
+        def to_h
+          PARTS.transform_values do |id|
+            paras = @html.xpath("//div[@id='#{id}']//p")
+            paras.each { |p| squeeze(p) }
+            paras.map { |p| @paragraphs.xml(p) }.join
+          end
         end
 
         private
 
-        # The text of the part, without the cached result of its page field:
-        # the ISO adapter writes its own page number field.
-        def part(html, id)
-          div = html.at("//div[@id='#{id}']") or return ""
-          field_results(div).each(&:remove)
-          div.text.gsub(/[[:space:]]+/, " ").strip
+        def with_fields(html)
+          html.gsub(FIELD) do |field|
+            style = "font-weight:normal" if
+              field.match?(/font-weight:\s*normal/)
+            "<page style='#{style}'></page>"
+          end
         end
 
-        # The text Word cached as a field's result: between the field's
-        # separator and end marks, which sit in conditional comments.
-        # Metadata, such as the contribution's document number, can carry
-        # the same no-proof style but is outside any field.
-        def field_results(div)
-          inside = false
-          div.xpath(".//node()").select do |node|
-            if node.comment?
-              inside = true if node.content.include?("field-separator")
-              inside = false if node.content.include?("field-end")
-              false
-            else
-              inside && node.text?
-            end
+        # Line breaks of the template and gaps its empty conditions leave
+        # are not spaces of the text, nor is a space next to a tab.
+        def squeeze(para)
+          para.xpath(".//text()").each do |text|
+            words = text.content.gsub(/[ \t\r\n]+/, " ")
+            words = words.rstrip if tab?(text.next)
+            words = words.lstrip if tab?(text.previous)
+            text.content = words
           end
+        end
+
+        def tab?(node)
+          node&.element? && node["style"].to_s.include?("mso-tab-count")
         end
       end
     end

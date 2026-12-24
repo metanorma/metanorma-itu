@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "isodoc/iso/docx"
 require "isodoc/iso/docx/adapter"
 
 module IsoDoc
@@ -17,6 +18,27 @@ module IsoDoc
           anchor = Uniword::Builder::ParagraphBuilder.new
           anchor_paragraph(node, anchor)
           doc << anchor
+        end
+      end
+
+      # A picture in the size the legacy Word output gave it, centred, and
+      # on one page with the caption that follows.
+      class ImageRenderer < IsoDoc::Iso::Docx::Renderers::ImageRenderer
+        private
+
+        def resolved_image_dimensions(path, width, height)
+          @inline_renderer.pictures.size(path, width, height)
+        end
+
+        def image_paragraph_style(_width)
+          :figure_image
+        end
+
+        def build_paragraph(*)
+          super.tap do |para|
+            para.align = "center"
+            para.keep_next if @context.in_figure
+          end
         end
       end
 
@@ -53,6 +75,20 @@ module IsoDoc
           @unanchored = nil
         end
 
+        # A figure in the note: ITU's figure renderer for ISO's.
+        def rich_blocks
+          @rich_blocks ||= super.tap do |registry|
+            registry.register(
+              Metanorma::Document::Components::AncillaryBlocks::FigureBlock,
+              FigureRenderer.in_cell(
+                resolver: @resolver, inline_renderer: @inline_renderer,
+                walker: IsoDoc::Iso::Docx::Renderers::Walker
+                  .new(method(:dispatch_block))
+              ),
+            )
+          end
+        end
+
         # Bookmarks the paragraph the ISO handler appends, then appends it.
         AnchoringTarget = Struct.new(:append) do
           def <<(para)
@@ -61,26 +97,49 @@ module IsoDoc
         end
       end
 
-      class TableRenderer < IsoDoc::Iso::Docx::Renderers::TableRenderer
-        include UncaptionedAnchor
+      # A figure in a table cell, drawn as ITU draws one in the body.
+      class CellFigureHandler <
+        IsoDoc::Iso::Docx::Renderers::TableCellElement::FigureHandler
+        private
+
+        def renderer
+          @renderer ||= FigureRenderer.in_cell(
+            resolver: @resolver, inline_renderer: @inline_renderer,
+            walker: IsoDoc::Iso::Docx::Renderers::Walker.new(@dispatcher)
+          )
+        end
+      end
+
+      # "NOTE - " with a space after it, not ISO's tab.
+      class NoteRenderer < IsoDoc::Iso::Docx::Renderers::NoteRenderer
+        private
+
+        def append_label(para, text, inline: false, spaced: false)
+          text &&= text.sub(/[[:space:]]+\z/, "")
+          super(para, text, inline: inline, spaced: spaced || inline)
+        end
+      end
+
+      # The title of an example is a line of its own.
+      class ExampleRenderer < IsoDoc::Iso::Docx::Renderers::ExampleRenderer
+        def render(example, doc)
+          @context.with_example do
+            title(example, doc)
+            block_children(example).each { |c| @walker.dispatch(c, doc) }
+          end
+        end
 
         private
 
-        def render_table_name(table, doc)
-          return super if table.fmt_name || table.name
+        def title(example, doc)
+          name = attribute_value(example, :fmt_name)
+          return unless name
 
-          anchor_uncaptioned(table, doc)
-        end
-
-        def cell_registry
-          @cell_registry ||= super.tap do |registry|
-            registry.register(
-              Metanorma::Document::Components::Blocks::NoteBlock,
-              CellNoteHandler.new(resolver: @resolver,
-                                  inline_renderer: @inline_renderer,
-                                  dispatcher: method(:dispatch_cell_element)),
-            )
-          end
+          para = build_paragraph(:example_title)
+          @inline_renderer.render(name, para)
+          anchor_paragraph(example, para)
+          para.keep_next
+          doc << para
         end
       end
 
@@ -94,13 +153,32 @@ module IsoDoc
         BODY_BLOCKS = %i[p ol ul].freeze
         NOTE_BLOCKS = %i[ul ol dl table figure formula sourcecode].freeze
 
+        # A renderer for the figures of a table cell, whose blocks +walker+
+        # takes back to the cell.
+        def self.in_cell(resolver:, inline_renderer:, walker:)
+          options = { resolver: resolver, inline_renderer: inline_renderer,
+                      context: inline_renderer.context, walker: walker }
+          new(**options, image_renderer: ImageRenderer.new(**options))
+        end
+
         def render(figure, doc)
-          figure_name(figure) or anchor_uncaptioned(figure, doc)
-          render_body_blocks(figure, doc)
-          super
+          return render_parts(figure, doc) { super } if figure_name(figure)
+
+          anchoring = IsoDoc::Iso::Docx::Renderers::Anchoring
+          first = anchoring.first_paragraph_added(doc) do
+            render_parts(figure, doc) { super }
+          end
+          if first then anchor_paragraph(figure, first)
+          else anchor_uncaptioned(figure, doc)
+          end
         end
 
         private
+
+        def render_parts(figure, doc)
+          render_body_blocks(figure, doc)
+          yield
+        end
 
         # In source order: a procedure's paragraphs and lists interleave.
         def render_body_blocks(figure, doc)

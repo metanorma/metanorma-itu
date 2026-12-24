@@ -12,7 +12,12 @@ module IsoDoc
         ALIGNMENT = { "left" => "left", "right" => "right",
                       "center" => "center", "justify" => "both" }.freeze
         NAMED_COLORS = { "white" => "FFFFFF", "black" => "000000",
-                         "green" => "008000" }.freeze
+                         "green" => "008000", "gray" => "808080" }.freeze
+        BORDERS = { "solid" => "single", "double" => "double",
+                    "dotted" => "dotted", "dashed" => "dashed" }.freeze
+        SIDES = %w[top left bottom right].freeze
+        # A position of tab-stops, after its alignment and leader.
+        TAB_STOP = /((?:[a-z]+\s+)*)(-?[\d.]+(?:pt|in|cm|mm))/
 
         module_function
 
@@ -22,6 +27,12 @@ module IsoDoc
           return unless number
 
           (number.to_f * TWIPS.fetch(unit, 20.0)).round
+        end
+
+        # +node+ as XML without Nokogiri's indentation, which would add
+        # white space to the text of inline elements.
+        def unindented(node)
+          node.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML)
         end
 
         def escape(text)
@@ -65,24 +76,20 @@ module IsoDoc
             "<w:numId w:val=\"#{num[0]}\"/></w:numPr>"
         end
 
-        # tab-stops is a list of positions, each after its alignment and
-        # leader.
+        # tab-stops is a list of positions. An alignment holds for the
+        # positions after it up to the next one; a leader for its position.
         def tabs(value)
-          words = []
-          stops = value.to_s.split.filter_map do |token|
-            position = twips(token)
-            next words.push(token) && nil unless position
-
-            stop = tab(words, position)
-            words.clear
-            stop
+          align = "left"
+          stops = value.to_s.scan(TAB_STOP).filter_map do |words, position|
+            words = words.split
+            align = (words - ["dotted"]).last || align
+            tab(align, words.include?("dotted"), twips(position))
           end
           stops.empty? ? "" : "<w:tabs>#{stops.join}</w:tabs>"
         end
 
-        def tab(words, position)
-          align = words.reverse.find { |w| ALIGNMENT.key?(w) } || "left"
-          leader = " w:leader=\"dot\"" if words.include?("dotted")
+        def tab(align, dotted, position)
+          leader = " w:leader=\"dot\"" if dotted
           "<w:tab w:val=\"#{align}\"#{leader} w:pos=\"#{position}\"/>"
         end
 
@@ -135,7 +142,8 @@ module IsoDoc
         def run_properties(css)
           [
             fonts(css["font-family"]), emphasis(css),
-            color(css["color"]), size(css["font-size"]),
+            color(css["color"]), letter_spacing(css["letter-spacing"]),
+            size(css["font-size"]),
             toggle(css, "text-decoration", "underline",
                    "<w:u w:val=\"single\"/>")
           ].join
@@ -144,6 +152,7 @@ module IsoDoc
         def emphasis(css)
           [
             toggle(css, "font-weight", "bold", "<w:b/><w:bCs/>"),
+            toggle(css, "font-weight", "normal", "<w:b w:val=\"0\"/>"),
             toggle(css, "font-style", "italic", "<w:i/><w:iCs/>"),
             toggle(css, "text-transform", "uppercase", "<w:caps/>"),
             toggle(css, "font-variant", "small-caps", "<w:smallCaps/>"),
@@ -166,6 +175,51 @@ module IsoDoc
         def color(value)
           hex = NAMED_COLORS[value] || value.to_s[/\A#(\h{6})\z/, 1]
           hex ? "<w:color w:val=\"#{hex}\"/>" : ""
+        end
+
+        def letter_spacing(value)
+          spacing = twips(value) or return ""
+          "<w:spacing w:val=\"#{spacing}\"/>"
+        end
+
+        # The borders a table cell declares, "border" setting all four
+        # sides and a side's own declaration overriding it.
+        def cell_borders(css)
+          borders = SIDES.filter_map do |side|
+            border(side, css["mso-border-#{side}-alt"] ||
+              css["border-#{side}"] || css["border"])
+          end
+          borders.empty? ? "" : "<w:tcBorders>#{borders.join}</w:tcBorders>"
+        end
+
+        def border(side, value)
+          words = value.to_s.split
+          line = words.filter_map { |w| BORDERS[w] }.first or return
+          width = words.filter_map { |w| twips(w) }.first || 10
+          "<w:#{side} w:val=\"#{line}\" w:sz=\"#{(width * 0.4).round}\" " \
+            "w:space=\"0\" w:color=\"auto\"/>"
+        end
+
+        # The cell margins of the CSS padding shorthand.
+        def cell_margins(padding)
+          padding or return ""
+
+          css = margins(padding)
+          sides = SIDES.map do |side|
+            "<w:#{side} w:w=\"#{twips(css["margin-#{side}"]) || 0}\" " \
+              "w:type=\"dxa\"/>"
+          end
+          "<w:tcMar>#{sides.join}</w:tcMar>"
+        end
+
+        def row_properties(css)
+          height = twips(css["height"])
+          rule = css["mso-height-rule"] == "exactly" ? "exact" : "atLeast"
+          properties = [
+            toggle(css, "page-break-inside", "avoid", "<w:cantSplit/>"),
+            height && "<w:trHeight w:val=\"#{height}\" w:hRule=\"#{rule}\"/>",
+          ].compact.join
+          properties.empty? ? "" : "<w:trPr>#{properties}</w:trPr>"
         end
 
         def size(value)

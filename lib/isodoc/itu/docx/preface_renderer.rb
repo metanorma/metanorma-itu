@@ -1,11 +1,15 @@
 # frozen_string_literal: true
 
+require "isodoc/iso/docx"
 require "isodoc/iso/docx/adapter"
 require_relative "block_renderers"
 
 module IsoDoc
   module Itu
     module Docx
+      # The sections of the preface the intro page has a box for, by the id
+      # of the box, are drawn there (render_box) and left out of the rest.
+      #
       # The preface as the legacy ITU Word output drew it: every preface
       # section (summary, keywords, history, foreword, introduction, other
       # clauses) under its title, bookmarked with its id, and the table of
@@ -16,6 +20,8 @@ module IsoDoc
         include UncaptionedAnchor
 
         CHILDREN = %i[abstract foreword introduction clause].freeze
+        CLAUSE_BOXES = { "historybox" => "history", "sourcebox" => "source",
+                         "keywordsbox" => "keyword" }.freeze
 
         # +contents+ draws the table of contents into a document.
         # +sections+ holds, by element name, the preface sections the ISO
@@ -25,17 +31,33 @@ module IsoDoc
           super(**)
           @contents = contents
           @sections = sections
+          @boxed = []
+        end
+
+        def render_box(id, preface, doc)
+          section = box_section(id, preface) or return
+          @boxed << section
+          render_titled_section(section, doc, :preface_clause)
         end
 
         def render(preface, doc)
           children(preface).each do |child|
-            if toc?(child) then render_contents(child, doc)
+            next if @boxed.any? { |section| section.equal?(child) }
+
+            if toc?(child) then @contents.call(doc)
             else render_titled_section(child, doc, :preface_clause)
             end
           end
         end
 
         private
+
+        def box_section(id, preface)
+          return members(preface, :abstract).first if id == "abstractbox"
+
+          type = CLAUSE_BOXES[id] or return
+          members(preface, :clause).find { |clause| clause.type == type }
+        end
 
         # An untitled section (ITU's editors table) keeps its id on an
         # empty paragraph, as the ISO renderer bookmarks only the title.
@@ -69,15 +91,6 @@ module IsoDoc
 
         def toc?(child)
           child.class.attributes.key?(:type) && child.type == "toc"
-        end
-
-        # The contents start a new page, as in the legacy output.
-        def render_contents(clause, doc)
-          doc.page_break
-          anchor = Uniword::Builder::ParagraphBuilder.new
-          anchor_paragraph(clause, anchor)
-          doc << anchor
-          @contents.call(doc)
         end
       end
     end

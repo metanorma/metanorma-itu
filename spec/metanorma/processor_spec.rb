@@ -39,6 +39,27 @@ RSpec.describe Metanorma::Itu::Processor do
     end
   end
 
+  context "when :doc and :docx, one file, are written at once" do
+    let(:running) { [] }
+
+    before do
+      adapter = instance_double(IsoDoc::Itu::Docx::Adapter)
+      allow(IsoDoc::Itu::Docx::Adapter).to receive(:new).and_return(adapter)
+      allow(adapter).to receive(:convert) do
+        running << :start
+        sleep 0.05
+        running << :end
+      end
+    end
+
+    it "writes one after the other" do
+      %i[doc docx].map do |format|
+        Thread.new { processor.output("<xml/>", "in.xml", "out.doc", format) }
+      end.each(&:join)
+      expect(running).to eq %i[start end start end]
+    end
+  end
+
   # Word output goes through the ITU DOCX adapter, built on
   # metanorma-iso's isodoc/iso/docx, which 3.4.x does not have.
   context "with the metanorma-iso the gemspec admits" do

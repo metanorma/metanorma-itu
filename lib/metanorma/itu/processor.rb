@@ -3,6 +3,10 @@ require "metanorma/processor"
 module Metanorma
   module Itu
     class Processor < Metanorma::Processor
+      # :doc and :docx name the same file, and the compile runs output
+      # formats in parallel: one DOCX write at a time.
+      DOCX_LOCK = Thread::Mutex.new
+
       def initialize
         @short = :itu
         @input_format = :asciidoc
@@ -80,7 +84,9 @@ module Metanorma
         require "isodoc/itu/docx/adapter"
         xml = isodoc_node || File.read(inname, encoding: "utf-8")
         xml = xml.to_xml if xml.respond_to?(:to_xml)
-        IsoDoc::Itu::Docx::Adapter.new.convert(xml, docx_name(outname))
+        DOCX_LOCK.synchronize do
+          IsoDoc::Itu::Docx::Adapter.new.convert(xml, docx_name(outname))
+        end
       end
 
       def docx_name(outname)

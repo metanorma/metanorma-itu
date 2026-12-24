@@ -13,10 +13,11 @@ module IsoDoc
       end
 
       def images(_isoxml, _xml)
-        n = "International_Telecommunication_Union_Logo.svg"
-        set(:logo_html, fileloc(n))
+        n = "International_Telecommunication_Union_Logo"
+        set(:logo_html, fileloc("#{n}.svg"))
         set(:logo_comb, fileloc("itu-document-comb.png"))
-        set(:logo_word, fileloc(n))
+        # The same logo as a bitmap: Word does not draw an SVG alone.
+        set(:logo_word, fileloc("#{n}.png"))
         set(:logo_sp, fileloc("logo-sp.png"))
         set(:logo_small, fileloc("logo-small.png"))
       end

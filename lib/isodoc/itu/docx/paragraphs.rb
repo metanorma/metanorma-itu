@@ -9,7 +9,8 @@ module IsoDoc
       # Carries an HTML or Presentation XML paragraph into WordprocessingML:
       # its class as the paragraph style (the legacy Word output's class
       # names are the style ids), its inline style as direct formatting, and
-      # bold, italic, line breaks and tabs in its runs.
+      # bold, italic, line breaks, tabs, page numbers and pictures in its
+      # runs.
       class Paragraphs
         W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
         INLINE = { "b" => { "font-weight" => "bold" },
@@ -18,13 +19,22 @@ module IsoDoc
                    "em" => { "font-style" => "italic" },
                    "u" => { "text-decoration" => "underline" } }.freeze
         RUN_CSS = %w[font-family font-size font-weight font-style color
-                     text-transform font-variant text-decoration].freeze
+                     text-transform font-variant text-decoration
+                     letter-spacing].freeze
+        PAGE_BREAK = "<w:r><w:br w:type=\"page\"/></w:r>"
         # Elements written as a run of their own.
         BREAKS = { "br" => "<w:r><w:br/></w:r>",
                    "tab" => "<w:r><w:tab/></w:r>" }.freeze
+        PAGE_FIELD = ["<w:fldChar w:fldCharType=\"begin\"/>",
+                      "<w:instrText>PAGE</w:instrText>",
+                      "<w:fldChar w:fldCharType=\"separate\"/>",
+                      "<w:t>1</w:t>",
+                      "<w:fldChar w:fldCharType=\"end\"/>"].freeze
 
-        def initialize(stylesheet)
+        # +picture+ writes a VML picture (v:shape) as a run.
+        def initialize(stylesheet, picture: ->(_shape) { "" })
           @stylesheet = stylesheet
+          @picture = picture
         end
 
         # With +runs: false+, the paragraph's style and properties alone,
@@ -63,14 +73,36 @@ module IsoDoc
           node.children.flat_map { |child| child_runs(child, inherited) }
         end
 
-        # Office-namespaced elements (o:p, v:shape) carry no text of the
-        # document.
         def child_runs(child, inherited)
           return text_run(child.text, inherited) if child.text?
-          return [BREAKS[child.name]] if BREAKS.key?(child.name)
-          return [] unless child.element? && !child.name.include?(":")
+          return [] unless child.element?
 
-          runs(child, inherited.merge(inline(child)))
+          special_runs(child, inherited) ||
+            runs(child, inherited.merge(inline(child)))
+        end
+
+        # The runs of an element that is not a wrapper of text, or nil.
+        # Office-namespaced elements (o:p) other than pictures carry no
+        # content of the document.
+        def special_runs(child, inherited)
+          css = declarations(child["style"])
+          return [PAGE_BREAK] if css["page-break-before"] == "always"
+
+          case child.name
+          when "br", "tab" then [BREAKS[child.name]]
+          when "page" then page_field(inherited.merge(inline(child)))
+          when "v:shape" then [@picture.call(child)]
+          when /:/ then []
+          else tabs(css["mso-tab-count"].to_i)
+          end
+        end
+
+        def tabs(count)
+          [BREAKS["tab"]] * count if count.positive?
+        end
+
+        def page_field(css)
+          PAGE_FIELD.map { |xml| "<w:r>#{run_format(css)}#{xml}</w:r>" }
         end
 
         def inline(node)
@@ -82,10 +114,13 @@ module IsoDoc
           text = text.gsub(/[[:space:]&&[^ ]]+/, " ")
           return [] if text.strip.empty? && !text.include?(" ")
 
-          properties = Ooxml.run_properties(css)
-          rpr = properties.empty? ? "" : "<w:rPr>#{properties}</w:rPr>"
-          ["<w:r>#{rpr}<w:t xml:space=\"preserve\">" \
+          ["<w:r>#{run_format(css)}<w:t xml:space=\"preserve\">" \
            "#{Ooxml.escape(text)}</w:t></w:r>"]
+        end
+
+        def run_format(css)
+          properties = Ooxml.run_properties(css)
+          properties.empty? ? "" : "<w:rPr>#{properties}</w:rPr>"
         end
       end
     end

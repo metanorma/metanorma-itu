@@ -33,6 +33,7 @@ paragraph_styles:
   note_indent: Note
   note_indent_continued: Note
   example: example
+  example_title: example-title
   example_indent: example
   example_indent_continued: example
   sourcecode: Sourcecode
@@ -56,8 +57,8 @@ paragraph_styles:
   table_title: TableTitle
   table_title_annex: TableTitle
   table_description: Normal
-  table_header: Tablebody
-  table_header_row: Tablebody
+  table_header: Tableheading
+  table_header_row: Tableheading
   table_body: Tablebody
   table_footer: Tablebody
   table_footnote: TableFootnote
@@ -77,7 +78,7 @@ paragraph_styles:
   variant_title_toc: TOC1
   toc_heading: zzContents
 
-  term_num: TermNum
+  term_num: Normal
   terms: Terms
   admitted_term: AltTerms
   deprecated_term: DeprecatedTerms
@@ -101,6 +102,11 @@ paragraph_styles:
   warning_header: boilerplateHdr
   warning: boilerplate
 
+  # Classes of Presentation XML paragraphs: the "SECTION 1" line over a
+  # resolution's clauses and annexes, and "(This annex forms ...)".
+  supertitle: supertitle
+  annex_obligation: annex_obligation
+
   main_title1: zzSTDTitle1
   main_title2: zzSTDTitle2
 
@@ -109,7 +115,7 @@ paragraph_styles:
 
   biblio_entry: Biblio
   biblio_text: Biblio
-  biblio_description: Biblio
+  biblio_description: BiblioNote
 
   list_continue1: enumlev1
   list_continue2: enumlev2
@@ -124,7 +130,7 @@ paragraph_styles:
   quote: Quote
   quote_attributor: QuoteAttribution
 
-  definition: Definition
+  definition: Normal
 
   header_centered: Header
   footer_centered: FooterQP

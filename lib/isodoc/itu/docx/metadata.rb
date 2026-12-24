@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "nokogiri"
+require "isodoc"
+require "isodoc/itu"
 
 module IsoDoc
   module Itu
@@ -9,9 +11,12 @@ module IsoDoc
       # footer) with the document's metadata, as the legacy Word converter
       # read it from Presentation XML.
       class Metadata
-        attr_reader :doctype, :script
+        attr_reader :doctype, :script, :draft_warning
 
-        def initialize(xml)
+        # +xml+ is the document, +draft_warning+ the paragraphs of the
+        # warning on an unpublished one, each as [class, text].
+        def initialize(xml, draft_warning = [])
+          @draft_warning = draft_warning
           docxml = Nokogiri::XML(xml, &:huge)
           @converter = IsoDoc::Itu::XrefHost.new({})
           @converter.convert_init(xml, "document", false)
@@ -25,6 +30,11 @@ module IsoDoc
           path = File.join(__dir__, "..", "html", template)
           @converter.populate_template(File.read(path, encoding: "utf-8"),
                                        :word)
+        end
+
+        # The heading of the page number column of the contents.
+        def page_label
+          @converter.i18n.page
         end
 
         def [](key)

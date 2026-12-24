@@ -47,6 +47,20 @@ module IsoDoc
             smallerfontsize: "11.0pt", monospacefontsize: "10.0pt" }
         end
 
+        # The number format and start of the pages of +section+, as the ISO
+        # section manager takes them; empty if they run on.
+        def page_numbers(section)
+          numbers = page(section)["mso-page-numbers"].to_s.split
+          { format: numbers.include?("roman-lower") ? "lowerRoman" : nil,
+            start: numbers.last&.to_i }.compact
+        end
+
+        # Whether the first page of +section+ has a header and footer of its
+        # own.
+        def title_page?(section)
+          page(section)["mso-title-page"] == "yes"
+        end
+
         def page_width
           page_size(:body).first
         end
@@ -70,6 +84,11 @@ module IsoDoc
         def text_width(section = :body)
           m = margins(section)
           page_width - m[:left] - m[:right]
+        end
+
+        def text_height(section = :body)
+          m = margins(section)
+          page_height - m[:top] - m[:bottom]
         end
 
         private

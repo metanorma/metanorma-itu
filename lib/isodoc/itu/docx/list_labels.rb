@@ -11,7 +11,7 @@ module IsoDoc
       # in a note): ")" for "a)". The legacy output did not show it, for
       # Word numbered its lists. Fills such labels in.
       class ListLabels
-        EMPTY = /<semx element="autonum"[^>]*(?:\/>|><\/semx>)/
+        EMPTY = /<semx element="autonum"[^<>]*(?:\/>|><\/semx>)/
         LABEL = "./*[local-name()='fmt-name']" \
                 "/*[local-name()='semx'][@element='autonum'][not(node())]"
         ROMAN = { 1000 => "m", 900 => "cm", 500 => "d", 400 => "cd",

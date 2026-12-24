@@ -16,8 +16,6 @@ module IsoDoc
         BORDERS = { "solid" => "single", "double" => "double",
                     "dotted" => "dotted", "dashed" => "dashed" }.freeze
         SIDES = %w[top left bottom right].freeze
-        # A position of tab-stops, after its alignment and leader.
-        TAB_STOP = /((?:[a-z]+\s+)*)(-?[\d.]+(?:pt|in|cm|mm))/
 
         module_function
 
@@ -80,10 +78,13 @@ module IsoDoc
         # positions after it up to the next one; a leader for its position.
         def tabs(value)
           align = "left"
-          stops = value.to_s.scan(TAB_STOP).filter_map do |words, position|
-            words = words.split
-            align = (words - ["dotted"]).last || align
-            tab(align, words.include?("dotted"), twips(position))
+          dotted = false
+          stops = value.to_s.split.filter_map do |word|
+            position = twips(word)
+            next tab(align, dotted, position).tap { dotted = false } if position
+
+            word == "dotted" ? dotted = true : align = word
+            nil
           end
           stops.empty? ? "" : "<w:tabs>#{stops.join}</w:tabs>"
         end

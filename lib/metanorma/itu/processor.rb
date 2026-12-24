@@ -1,5 +1,4 @@
 require "metanorma/processor"
-require "metanorma/docx"
 
 module Metanorma
   module Itu
@@ -45,19 +44,11 @@ module Metanorma
       def output(isodoc_node, inname, outname, format, options = {})
         options_preprocess(options)
         case format
-        when :html
-          fonts = { body: options[:bodyfont], header: options[:headerfont],
-                    monospace: options[:monospacefont] }.compact
-          Metanorma::Core::Isodoc.create(
-            :itu, presxml: false, html_engine: :document,
-                  lang: options[:language] || "en",
-                  script: options[:script] || "Latn",
-                  fonts: fonts.empty? ? nil : fonts
-          ).convert(inname, isodoc_node, nil, outname)
+        when :html then output_html(isodoc_node, inname, outname, options)
         when :doc, :docx
           # :doc is another name for :docx; DOCX content always goes to a
           # .docx file, never a .doc one.
-          Metanorma::Docx.convert(isodoc_node || inname, docx_name(outname))
+          output_docx(isodoc_node, inname, outname)
         when :pdf
           IsoDoc::Itu::PdfConvert.new(options).convert(inname, isodoc_node,
                                                        nil, outname)
@@ -71,6 +62,26 @@ module Metanorma
       end
 
       private
+
+      def output_html(isodoc_node, inname, outname, options)
+        fonts = { body: options[:bodyfont], header: options[:headerfont],
+                  monospace: options[:monospacefont] }.compact
+        Metanorma::Core::Isodoc.create(
+          :itu, presxml: false, html_engine: :document,
+                lang: options[:language] || "en",
+                script: options[:script] || "Latn",
+                fonts: fonts.empty? ? nil : fonts
+        ).convert(inname, isodoc_node, nil, outname)
+      end
+
+      # ITU's DOCX format (metanorma/metanorma#1930), from the presentation
+      # XML.
+      def output_docx(isodoc_node, inname, outname)
+        require "isodoc/itu/docx/adapter"
+        xml = isodoc_node || File.read(inname, encoding: "utf-8")
+        xml = xml.to_xml if xml.respond_to?(:to_xml)
+        IsoDoc::Itu::Docx::Adapter.new.convert(xml, docx_name(outname))
+      end
 
       def docx_name(outname)
         outname.to_s.sub(/\.doc\z/i, ".docx")

@@ -1,5 +1,6 @@
 require "spec_helper"
 require "metanorma-core"
+require "isodoc/itu/docx/adapter"
 
 # RSpec.describe Asciidoctor::Csand do
 RSpec.describe Metanorma::Itu::Processor do
@@ -15,25 +16,27 @@ RSpec.describe Metanorma::Itu::Processor do
     expect(processor.output_formats.sort).to eq [[:doc, "docx"], [:docx, "docx"], [:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rxl, "rxl"], [:xml, "xml"]]
   end
 
-  it "routes :docx to Metanorma::Docx" do
-    allow(Metanorma::Docx).to receive(:convert)
-    processor.output("<xml/>", "in.xml", "out.docx", :docx)
-    expect(Metanorma::Docx).to have_received(:convert)
-      .with("<xml/>", "out.docx")
-  end
+  context "when routing Word output" do
+    let(:adapter) { instance_double(IsoDoc::Itu::Docx::Adapter, convert: nil) }
 
-  it "routes :doc to Metanorma::Docx, writing a .docx file" do
-    allow(Metanorma::Docx).to receive(:convert)
-    processor.output("<xml/>", "in.xml", "out.doc", :doc)
-    expect(Metanorma::Docx).to have_received(:convert)
-      .with("<xml/>", "out.docx")
-  end
+    before do
+      allow(IsoDoc::Itu::Docx::Adapter).to receive(:new).and_return(adapter)
+    end
 
-  it "never writes DOCX content into a .doc file for :docx" do
-    allow(Metanorma::Docx).to receive(:convert)
-    processor.output("<xml/>", "in.xml", "out.doc", :docx)
-    expect(Metanorma::Docx).to have_received(:convert)
-      .with("<xml/>", "out.docx")
+    it "routes :docx to the ITU DOCX adapter" do
+      processor.output("<xml/>", "in.xml", "out.docx", :docx)
+      expect(adapter).to have_received(:convert).with("<xml/>", "out.docx")
+    end
+
+    it "routes :doc to the ITU DOCX adapter, writing a .docx file" do
+      processor.output("<xml/>", "in.xml", "out.doc", :doc)
+      expect(adapter).to have_received(:convert).with("<xml/>", "out.docx")
+    end
+
+    it "never writes DOCX content into a .doc file for :docx" do
+      processor.output("<xml/>", "in.xml", "out.doc", :docx)
+      expect(adapter).to have_received(:convert).with("<xml/>", "out.docx")
+    end
   end
 
   it "has no legacy Word converter" do

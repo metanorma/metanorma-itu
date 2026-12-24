@@ -2,7 +2,6 @@ require "asciidoctor"
 require "metanorma-standoc"
 require "fileutils"
 require "metanorma-utils"
-require "metanorma/docx"
 require_relative "./front"
 
 module Metanorma
@@ -38,8 +37,9 @@ module Metanorma
         presentation_xml_converter(node).convert("#{@filename}.xml")
         html_converter(node).convert("#{@filename}.presentation.xml",
                                      nil, false, "#{@filename}.html")
-        Metanorma::Docx.convert("#{@filename}.presentation.xml",
-                                "#{@filename}.docx")
+        require "isodoc/itu/docx/adapter"
+        IsoDoc::Itu::Docx::Adapter.new.convert("#{@filename}.presentation.xml",
+                                               "#{@filename}.docx")
         node.attr("no-pdf") or
           pdf_converter(node)&.convert("#{@filename}.presentation.xml",
                                        nil, false, "#{@filename}.pdf")

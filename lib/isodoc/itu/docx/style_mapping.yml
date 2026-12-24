@@ -1,0 +1,157 @@
+# Semantic key to DOCX styleId for ITU Word output. Every style here is
+# built from the legacy ITU stylesheets html/wordstyle.scss and
+# html/itu.scss (see template.rb); the ids are those of the legacy Word
+# output's CSS classes (p.Note -> Note, h1 -> Heading1, p.MsoNormal ->
+# Normal).
+paragraph_styles:
+  title: zzSTDTitle1
+  heading1: Heading1
+  heading2: Heading2
+  heading3: Heading3
+  heading4: Heading4
+  heading5: Heading5
+  heading6: Heading6
+
+  annex: ANNEX
+  annex_heading1: ANNEX
+  annex_heading2: Heading2
+  annex_heading3: Heading3
+  annex_heading4: Heading4
+  annex_heading5: Heading5
+  annex_heading6: Heading6
+
+  foreword: ForewordTitle
+  foreword_text: Normal
+  introduction: IntroTitle
+  bibliography: BiblioTitle
+  index: IntroTitle
+
+  note: Note
+  note_continued: Note
+  note_indent: Note
+  note_indent_continued: Note
+  example: example
+  example_indent: example
+  example_indent_continued: example
+  sourcecode: Sourcecode
+  formula: Formula
+  formula_description: Normal
+
+  admonition: Admonition
+  admonition_title: AdmonitionTitle
+
+  figure_title: FigureTitle
+  figure_title_annex: FigureTitle
+  figure_description: Normal
+  figure_note: Note
+  figure_subtitle: FigureTitle
+  figure_graphic: Normal
+  figure_image: Normal
+  dimension_50: Normal
+  dimension_75: Normal
+  dimension_100: Normal
+
+  table_title: TableTitle
+  table_title_annex: TableTitle
+  table_description: Normal
+  table_header: Tablebody
+  table_header_row: Tablebody
+  table_body: Tablebody
+  table_footer: Tablebody
+  table_footnote: TableFootnote
+
+  footnote_text: FootnoteText
+
+  toc1: TOC1
+  toc2: TOC2
+  toc3: TOC3
+  toc4: TOC4
+  toc5: TOC5
+  toc6: TOC6
+  toc7: TOC7
+  toc8: TOC8
+  toc9: TOC9
+  contents_title: zzContents
+  variant_title_toc: TOC1
+  toc_heading: zzContents
+
+  term_num: TermNum
+  terms: Terms
+  admitted_term: AltTerms
+  deprecated_term: DeprecatedTerms
+  alt_terms: AltTerms
+
+  source: Normal
+  key_title: Normal
+  key_text: Normal
+
+  normref: Biblio
+
+  cover_large: Normal
+  cover_meta: Normal
+  cover_title: zzSTDTitle1
+  cover_subtitle: zzSTDTitle2
+
+  colophon: zzCopyright
+  copyright: boilerplate
+  copyright_hdr: boilerplateHdr
+  copyright_address: zzCopyright_address
+  warning_header: boilerplateHdr
+  warning: boilerplate
+
+  main_title1: zzSTDTitle1
+  main_title2: zzSTDTitle2
+
+  body_text: Normal
+  body_text_indent: Normal
+
+  biblio_entry: Biblio
+  biblio_text: Biblio
+  biblio_description: Biblio
+
+  list_continue1: enumlev1
+  list_continue2: enumlev2
+  list_continue3: enumlev3
+  list_continue4: enumlev3
+  list_number1: enumlev1
+  list_number2: enumlev2
+  list_number3: enumlev3
+  list_number4: enumlev3
+  list_paragraph: Normal
+
+  quote: Quote
+  quote_attributor: QuoteAttribution
+
+  definition: Definition
+
+  header_centered: Header
+  footer_centered: FooterQP
+  footer_centered_continued: FooterQP
+  footer_page_number: FooterQP
+  footer_roman: FooterQP
+
+  amend_newcontent: Normal
+  amend_heading: Heading2
+
+character_styles:
+  hyperlink: Hyperlink
+  footnote_reference: FootnoteReference
+  inline_code: InlineCode
+  inline_code_bold: InlineCode
+  inline_code_italic: InlineCode
+
+# The clause numbers of ITU documents are in the heading text of the
+# Presentation XML, as the legacy Word output printed them; no style
+# numbers its paragraphs.
+auto_numbered_styles: []
+
+# The legacy converter's lists: ulstyle l3 (en-dash bullets) and olstyle l2
+# (a), b), c)). List n of the stylesheets is numId n + 1.
+numbering:
+  dash_list: 4
+  list_continue_dash: 4
+  plain_dash_list: 4
+  dash_list_variant: 4
+  decimal_list: 3
+  decimal_ordered_list: 3
+  decimal_ordered_list_alt: 3

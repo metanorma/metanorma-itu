@@ -102,13 +102,22 @@ module IsoDoc
 
         private
 
+        # In source order: a procedure's paragraphs and lists interleave.
         def render_body_blocks(figure, doc)
-          BODY_BLOCKS.each do |kind|
-            next unless figure.class.attributes.key?(kind)
+          body_blocks(figure).each { |block| @walker.dispatch(block, doc) }
+        end
 
-            Array(figure.public_send(kind))
-              .each { |block| @walker.dispatch(block, doc) }
+        def body_blocks(figure)
+          kinds = BODY_BLOCKS.select { |k| figure.class.attributes.key?(k) }
+          if ordered?(figure)
+            blocks = []
+            each_ordered_element(figure, allow_filter: kinds) do |type, obj|
+              blocks << obj if type == :element
+            end
+            return blocks
           end
+
+          kinds.flat_map { |kind| Array(figure.public_send(kind)) }
         end
 
         def render_notes(figure, doc)

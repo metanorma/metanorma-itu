@@ -39,6 +39,33 @@ RSpec.describe Metanorma::Itu::Processor do
     end
   end
 
+  # Word output goes through the ITU DOCX adapter, built on
+  # metanorma-iso's isodoc/iso/docx, which 3.4.x does not have.
+  context "with the metanorma-iso the gemspec admits" do
+    let(:requirement) do
+      gemspec = Gem::Specification.load(
+        File.expand_path("../../metanorma-itu.gemspec", __dir__),
+      )
+      gemspec.dependencies.find { |d| d.name == "metanorma-iso" }.requirement
+    end
+
+    def admits?(version)
+      requirement.satisfied_by?(Gem::Version.new(version))
+    end
+
+    it "admits no metanorma-iso older than 3.5.74" do
+      expect(%w[3.4.2 3.4.10 3.5.73 3.5.74].map { |v| admits?(v) })
+        .to eq [false, false, false, true]
+    end
+
+    it "is met by the loaded metanorma-iso, which has the ISO DOCX adapter" do
+      expect([admits?(Gem.loaded_specs["metanorma-iso"].version.to_s),
+              $LOAD_PATH.resolve_feature_path("isodoc/iso/docx/adapter")
+                &.first])
+        .to eq [true, :rb]
+    end
+  end
+
   it "has no legacy Word converter" do
     expect(defined?(IsoDoc::Itu::WordConvert)).to be_nil
   end

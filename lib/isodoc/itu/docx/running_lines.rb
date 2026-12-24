@@ -23,8 +23,25 @@ module IsoDoc
         # the ISO adapter writes its own page number field.
         def part(html, id)
           div = html.at("//div[@id='#{id}']") or return ""
-          div.xpath(".//span[contains(@style, 'mso-no-proof')]").each(&:remove)
+          field_results(div).each(&:remove)
           div.text.gsub(/[[:space:]]+/, " ").strip
+        end
+
+        # The text Word cached as a field's result: between the field's
+        # separator and end marks, which sit in conditional comments.
+        # Metadata, such as the contribution's document number, can carry
+        # the same no-proof style but is outside any field.
+        def field_results(div)
+          inside = false
+          div.xpath(".//node()").select do |node|
+            if node.comment?
+              inside = true if node.content.include?("field-separator")
+              inside = false if node.content.include?("field-end")
+              false
+            else
+              inside && node.text?
+            end
+          end
         end
       end
     end

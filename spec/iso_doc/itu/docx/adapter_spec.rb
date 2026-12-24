@@ -47,7 +47,7 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
     presxml = edited(presxml, &edit) if edit
     described_class.new.convert(presxml, "test.docx")
     Zip::File.open("test.docx") do |zip|
-      %w[document styles numbering footer1].to_h do |name|
+      %w[document styles numbering header1 footer1].to_h do |name|
         [name, Nokogiri::XML(zip.read("word/#{name}.xml"))]
       end
     end
@@ -211,6 +211,10 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
 
         second pseudocode line
 
+        . pseudocode step
+
+        third pseudocode line
+
         [[pcnote]]
         [NOTE]
         --
@@ -274,6 +278,14 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
                                          "second pseudocode line")
     end
 
+    it "keeps the paragraphs and lists of a pseudocode figure in order" do
+      at = ["second pseudocode line", "pseudocode step",
+            "third pseudocode line"].map do |line|
+        paragraph_texts.index { |text| text.include?(line) }
+      end
+      expect(at.compact.sort).to eq at
+    end
+
     it "writes the acknowledgements, which the ISO preface model drops" do
       titles = document.xpath("//w:p[w:pPr/w:pStyle/@w:val='h1Preface']", ns)
       expect([titles.map { |p| texts(p) }, paragraph_texts])
@@ -311,9 +323,18 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
   end
 
   context "with a contribution" do
+    let(:docx) { parts("contribution") }
+
     it "has no title page" do
-      document = parts("contribution")["document"]
-      expect(document.xpath("//w:sectPr", ns).size).to eq 2
+      expect(docx["document"].xpath("//w:sectPr", ns).size).to eq 2
+    end
+
+    # The legacy header puts the document number in a no-proof span, as
+    # it does the cached page number "2"; only the page number goes.
+    it "keeps the document number in the running header" do
+      words = texts(docx["header1"].root).split
+      expect(words).to include(a_string_including("1000"))
+        .and(satisfy { |w| !w.include?("2") })
     end
   end
 end

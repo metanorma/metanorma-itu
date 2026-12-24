@@ -2037,8 +2037,9 @@ RSpec.describe Metanorma::Itu do
       .to be_xml_equivalent_to strip_guid(output)
   end
 
-  it "writes the .doc output as a DOCX package" do
+  it "writes the Word output as a .docx package, not a .doc file" do
     FileUtils.rm_f "test.doc"
+    FileUtils.rm_f "test.docx"
     Asciidoctor.convert(<<~INPUT, *OPTIONS)
       = Document title
       Author
@@ -2050,8 +2051,9 @@ RSpec.describe Metanorma::Itu do
 
       This Recommendation covers a sample.
     INPUT
-    expect(File.binread("test.doc", 2)).to eq "PK"
-    body = Zip::File.open("test.doc") { |z| z.read("word/document.xml") }
+    expect(File.exist?("test.doc")).to be false
+    expect(File.binread("test.docx", 2)).to eq "PK"
+    body = Zip::File.open("test.docx") { |z| z.read("word/document.xml") }
     expect(body).to include("This Recommendation covers a sample.")
   end
 

@@ -13,7 +13,7 @@ module Metanorma
       def output_formats
         super.merge(
           html: "html",
-          doc: "doc",
+          doc: "docx",
           docx: "docx",
           pdf: "pdf",
         )
@@ -55,9 +55,9 @@ module Metanorma
                   fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
         when :doc, :docx
-          # :doc is another name for :docx: the file is a DOCX package
-          # whatever its extension.
-          Metanorma::Docx.convert(isodoc_node || inname, outname)
+          # :doc is another name for :docx; DOCX content always goes to a
+          # .docx file, never a .doc one.
+          Metanorma::Docx.convert(isodoc_node || inname, docx_name(outname))
         when :pdf
           IsoDoc::Itu::PdfConvert.new(options).convert(inname, isodoc_node,
                                                        nil, outname)
@@ -68,6 +68,12 @@ module Metanorma
         else
           super
         end
+      end
+
+      private
+
+      def docx_name(outname)
+        outname.to_s.sub(/\.doc\z/i, ".docx")
       end
     end
   end

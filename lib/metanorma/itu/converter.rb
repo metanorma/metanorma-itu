@@ -39,7 +39,7 @@ module Metanorma
         html_converter(node).convert("#{@filename}.presentation.xml",
                                      nil, false, "#{@filename}.html")
         Metanorma::Docx.convert("#{@filename}.presentation.xml",
-                                "#{@filename}.doc")
+                                "#{@filename}.docx")
         node.attr("no-pdf") or
           pdf_converter(node)&.convert("#{@filename}.presentation.xml",
                                        nil, false, "#{@filename}.pdf")

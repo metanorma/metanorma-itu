@@ -27,17 +27,19 @@ module IsoDoc
           @stylesheet = stylesheet
         end
 
-        def paragraph(node)
-          Uniword::Wordprocessingml::Paragraph.from_xml(xml(node))
+        # With +runs: false+, the paragraph's style and properties alone,
+        # for a caller that writes the content itself.
+        def paragraph(node, runs: true)
+          Uniword::Wordprocessingml::Paragraph.from_xml(xml(node, runs: runs))
         end
 
-        def xml(node)
+        def xml(node, runs: true)
           css = declarations(node["style"])
           css["text-align"] ||= node["align"] if node["align"]
           "<w:p xmlns:w=\"#{W}\"><w:pPr><w:pStyle " \
             "w:val=\"#{style_id(node['class'])}\"/>" \
             "#{Ooxml.paragraph_properties(Ooxml.expand(css))}</w:pPr>" \
-            "#{runs(node, {}).join}</w:p>"
+            "#{runs(node, {}).join if runs}</w:p>"
         end
 
         def declarations(style)

@@ -82,6 +82,14 @@ RSpec.describe Metanorma::Itu::Processor do
     it "keeps the term definition and body paragraphs" do
       expect(body).to include("Def.", "This Recommendation covers a sample.")
     end
+
+    it "writes :doc asked for as test.doc into test.docx" do
+      body
+      FileUtils.rm_f("test.docx")
+      processor.output(nil, "test.presentation.xml", "test.doc", :doc)
+      expect([File.exist?("test.doc"), File.binread("test.docx", 2)])
+        .to eq [false, "PK"]
+    end
   end
 
   it "registers version against metanorma" do

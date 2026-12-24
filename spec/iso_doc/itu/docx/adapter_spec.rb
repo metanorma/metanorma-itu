@@ -14,8 +14,8 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
     Metanorma::Registry.instance.find_processor(:itu)
   end
 
-  def adoc(doctype)
-    <<~ADOC
+  def adoc(doctype, extra = "")
+    <<~ADOC + extra
       = Sample title
       :docnumber: 1000
       :doctype: #{doctype}
@@ -40,16 +40,29 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
   end
 
   # The named parts of the DOCX written for a document of +doctype+.
-  def parts(doctype)
-    semantic = processor.input_to_isodoc(adoc(doctype), nil)
-    presxml = IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
-      .convert("test", semantic, true)
+  # A given block may edit the Presentation XML (a Nokogiri document)
+  # before conversion.
+  def parts(doctype, extra = "", &edit)
+    presxml = presentation_xml(doctype, extra)
+    presxml = edited(presxml, &edit) if edit
     described_class.new.convert(presxml, "test.docx")
     Zip::File.open("test.docx") do |zip|
       %w[document styles numbering footer1].to_h do |name|
         [name, Nokogiri::XML(zip.read("word/#{name}.xml"))]
       end
     end
+  end
+
+  def presentation_xml(doctype, extra)
+    semantic = processor.input_to_isodoc(adoc(doctype, extra), nil)
+    IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+      .convert("test", semantic, true)
+  end
+
+  def edited(presxml)
+    xml = Nokogiri::XML(presxml)
+    yield xml
+    xml.to_xml
   end
 
   def texts(node)
@@ -175,6 +188,118 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
 
     it "numbers the footer pages with a field" do
       expect(docx["footer1"].at("//w:instrText", ns).text.strip).to eq "PAGE"
+    end
+  end
+
+  context "with a summary, an uncaptioned table and pseudocode" do
+    def body
+      <<~ADOC
+
+        [[tab1]]
+        |===
+        |A |B
+
+        a|
+        [[cellnote]]
+        NOTE: A cell note.
+        |C
+        |===
+
+        [pseudocode,id=pc1]
+        ====
+        first pseudocode line
+
+        second pseudocode line
+
+        [[pcnote]]
+        [NOTE]
+        --
+        A pseudocode note.
+
+        * listed in a note
+        --
+        ====
+
+        A domain named [smallcap]#_agent_# here.
+
+        Struck: [strike]#see <<tab1>>#.
+
+        [abstract]
+        == Summary
+
+        This is the summary.
+
+        [preface]
+        == Acknowledgements
+
+        Thanks to all contributors.
+      ADOC
+    end
+
+    # Standoc writes this preface section as a clause; the ITU samples
+    # (T-FG-AI4H-2022-MSW) carry it as <acknowledgements>, which the
+    # adapter must write.
+    let(:document) do
+      parts("recommendation", body) do |xml|
+        xml.at("//*[local-name()='preface']/*[local-name()='clause']" \
+               "[*[local-name()='title'] = 'Acknowledgements']")
+          .name = "acknowledgements"
+      end["document"]
+    end
+
+    def bookmarks
+      document.xpath("//w:bookmarkStart/@w:name", ns).map(&:value)
+    end
+
+    def paragraph_texts
+      document.xpath("//w:body/w:p", ns).map { |p| texts(p) }
+    end
+
+    it "gives the preface clause its title" do
+      titles = document.xpath("//w:p[w:pPr/w:pStyle/@w:val='h1Preface']", ns)
+      expect(titles.map { |p| texts(p) }).to include("Summary")
+    end
+
+    it "bookmarks a table without a caption" do
+      expect(bookmarks).to include("tab1")
+    end
+
+    it "bookmarks a note in a table cell on its paragraph" do
+      note = document.at("//w:tc/w:p[w:bookmarkStart/@w:name='cellnote']", ns)
+      expect(texts(note)).to match(/NOTE\W+A cell note/)
+    end
+
+    it "writes the paragraphs of a pseudocode figure" do
+      expect(paragraph_texts).to include("first pseudocode line",
+                                         "second pseudocode line")
+    end
+
+    it "writes the acknowledgements, which the ISO preface model drops" do
+      titles = document.xpath("//w:p[w:pPr/w:pStyle/@w:val='h1Preface']", ns)
+      expect([titles.map { |p| texts(p) }, paragraph_texts])
+        .to match([include("Acknowledgements"),
+                   include("Thanks to all contributors.")])
+    end
+
+    it "keeps a reference inside struck-through text" do
+      struck = document.xpath("//w:r[w:rPr/w:strike]", ns).map { |r| texts(r) }
+      expect(struck.join).to match(/see\s*Table/)
+    end
+
+    it "keeps italic words in small capitals" do
+      run = document.xpath("//w:r[w:rPr/w:smallCaps]", ns)
+        .find { |r| texts(r) == "agent" }
+      expect(run.at("./w:rPr/w:i", ns)).not_to be_nil
+    end
+
+    it "writes a list inside a figure note" do
+      item = document.xpath("//w:body/w:p", ns)
+        .find { |p| texts(p) == "listed in a note" }
+      expect(item.at("./w:pPr/w:pStyle", ns)["w:val"]).to eq "enumlev1"
+    end
+
+    it "bookmarks the note of a pseudocode figure" do
+      expect(bookmarks).to include("pc1", "pcnote")
     end
   end
 

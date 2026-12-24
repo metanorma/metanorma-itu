@@ -11,6 +11,9 @@ require_relative "running_lines"
 require_relative "paragraphs"
 require_relative "cover"
 require_relative "section_manager"
+require_relative "preface_renderer"
+require_relative "block_renderers"
+require_relative "inline_renderer"
 
 module IsoDoc
   module Itu
@@ -23,6 +26,8 @@ module IsoDoc
       # template is committed.
       class Adapter < IsoDoc::Iso::Docx::Adapter
         STYLE_MAPPING = File.join(__dir__, "style_mapping.yml")
+        # Preface sections the ISO preface model does not keep.
+        UNMODELLED_PREFACE = %w[acknowledgements executivesummary].freeze
 
         def initialize(**)
           super(style_mapping_config: STYLE_MAPPING, **)
@@ -62,16 +67,75 @@ module IsoDoc
           FileUtils.remove_entry(dir, true) if dir
         end
 
+        def build_core_state(doc)
+          super
+          @inline_renderer = InlineRenderer.new(@context, @resolver, doc)
+        end
+
         def build_top_level_renderers
           super
           @section_manager =
             SectionManager.new(@resolver, @header_footer_renderer, @layout)
         end
 
+        def build_registry
+          super
+          @registry.register(
+            Metanorma::Document::Components::Tables::TableBlock,
+            new_renderer(TableRenderer),
+          )
+        end
+
+        def register_figure(registry)
+          registry.register(
+            Metanorma::Document::Components::AncillaryBlocks::FigureBlock,
+            new_renderer(FigureRenderer,
+                         image_renderer: @image_renderer.method(:call)),
+          )
+        end
+
+        def build_zone_renderers
+          super
+          @preface_renderer = PrefaceRenderer.new(
+            resolver: @resolver, context: @context,
+            inline_renderer: @inline_renderer, walker: @walker,
+            contents: ->(doc) { @toc_builder.render(@model, doc) },
+            sections: unmodelled_preface_sections
+          )
+        end
+
+        # The preface sections the ISO preface model drops, parsed as
+        # clauses, by element name.
+        def unmodelled_preface_sections
+          xml = Nokogiri::XML(@xml, &:huge)
+          UNMODELLED_PREFACE.to_h do |name|
+            nodes = xml.xpath("/*/*[local-name()='preface']" \
+                              "/*[local-name()='#{name}']")
+            [name.to_sym, nodes.map { |node| clause_model(node) }]
+          end
+        end
+
+        def clause_model(node)
+          node = namespaced(node)
+          node.name = "clause"
+          Metanorma::Iso::Document::Sections::IsoClauseSection
+            .from_xml(node.to_xml)
+        end
+
+        # A copy of +node+ that carries the document's namespace, for a
+        # model to parse on its own.
+        def namespaced(node)
+          node = node.dup
+          ns = node.document.root.namespace
+          node.default_namespace = ns.href if ns
+          node
+        end
+
         # The legacy Word page order: title page; boilerplate and preface
         # (WordSection2); the body (WordSection3), whose title lines the
         # Presentation XML carries at the head of its sections.
         def visit_root(model, doc)
+          @model = model
           @context.in_amendment =
             IsoDoc::Iso::Docx::AmendmentDoctype.amendment?(model)
           model.annotation_container and
@@ -115,13 +179,28 @@ module IsoDoc
 
         # The title lines Presentation XML puts at the head of the sections
         # (zzSTDTitle1, zzSTDTitle2, supertitle), which the section models
-        # do not hold.
+        # do not hold: styled from their class, their content (footnotes
+        # included) written by the ISO inline renderer.
         def title_lines(doc)
           paragraphs = Paragraphs.new(@layout.stylesheet)
-          Nokogiri::XML(@xml, &:huge)
-            .xpath("/*/*[local-name()='sections']/*[local-name()='p']")
+          title_nodes.each do |node|
+            para = Uniword::Builder::ParagraphBuilder.new
+            para.model.properties =
+              paragraphs.paragraph(node, runs: false).properties
+            @inline_renderer.render(paragraph_model(node), para)
+            doc << para
+          end
+        end
+
+        def title_nodes
+          xml = Nokogiri::XML(@xml, &:huge)
+          xml.xpath("/*/*[local-name()='sections']/*[local-name()='p']")
             .sort_by { |p| p["displayorder"].to_i }
-            .each { |p| doc << paragraphs.paragraph(p) }
+        end
+
+        def paragraph_model(node)
+          Metanorma::Document::Components::Paragraphs::ParagraphBlock
+            .from_xml(namespaced(node).to_xml)
         end
 
         def running_lines

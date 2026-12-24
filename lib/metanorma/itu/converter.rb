@@ -37,8 +37,9 @@ module Metanorma
         presentation_xml_converter(node).convert("#{@filename}.xml")
         html_converter(node).convert("#{@filename}.presentation.xml",
                                      nil, false, "#{@filename}.html")
-        doc_converter(node).convert("#{@filename}.presentation.xml",
-                                    nil, false, "#{@filename}.doc")
+        require "isodoc/itu/docx/adapter"
+        IsoDoc::Itu::Docx::Adapter.new.convert("#{@filename}.presentation.xml",
+                                               "#{@filename}.docx")
         node.attr("no-pdf") or
           pdf_converter(node)&.convert("#{@filename}.presentation.xml",
                                        nil, false, "#{@filename}.pdf")
@@ -144,10 +145,6 @@ module Metanorma
 
       def pdf_converter(node)
         IsoDoc::Itu::PdfConvert.new(pdf_extract_attributes(node))
-      end
-
-      def doc_converter(node)
-        IsoDoc::Itu::WordConvert.new(doc_extract_attributes(node))
       end
     end
   end

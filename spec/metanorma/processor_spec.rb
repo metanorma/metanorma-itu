@@ -1,5 +1,6 @@
 require "spec_helper"
 require "metanorma-core"
+require "isodoc/itu/docx/adapter"
 
 # RSpec.describe Asciidoctor::Csand do
 RSpec.describe Metanorma::Itu::Processor do
@@ -12,24 +13,85 @@ RSpec.describe Metanorma::Itu::Processor do
   end
 
   it "registers output formats against metanorma" do
-    expect(processor.output_formats.sort).to eq [[:doc, "doc"], [:docx, "docx"], [:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rxl, "rxl"], [:xml, "xml"]]
+    expect(processor.output_formats.sort).to eq [[:doc, "docx"], [:docx, "docx"], [:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rxl, "rxl"], [:xml, "xml"]]
   end
 
-  it "routes :docx to Metanorma::Docx" do
-    allow(Metanorma::Docx).to receive(:convert)
-    processor.output("<xml/>", "in.xml", "out.docx", :docx)
-    expect(Metanorma::Docx).to have_received(:convert)
-      .with("<xml/>", "out.docx")
+  context "when routing Word output" do
+    let(:adapter) { instance_double(IsoDoc::Itu::Docx::Adapter, convert: nil) }
+
+    before do
+      allow(IsoDoc::Itu::Docx::Adapter).to receive(:new).and_return(adapter)
+    end
+
+    it "routes :docx to the ITU DOCX adapter" do
+      processor.output("<xml/>", "in.xml", "out.docx", :docx)
+      expect(adapter).to have_received(:convert).with("<xml/>", "out.docx")
+    end
+
+    it "routes :doc to the ITU DOCX adapter, writing a .docx file" do
+      processor.output("<xml/>", "in.xml", "out.doc", :doc)
+      expect(adapter).to have_received(:convert).with("<xml/>", "out.docx")
+    end
+
+    it "never writes DOCX content into a .doc file for :docx" do
+      processor.output("<xml/>", "in.xml", "out.doc", :docx)
+      expect(adapter).to have_received(:convert).with("<xml/>", "out.docx")
+    end
   end
 
-  it "never builds the legacy WordConvert for :docx" do
-    allow(Metanorma::Docx).to receive(:convert)
-    allow(IsoDoc::Itu::WordConvert).to receive(:new)
-    processor.output("<xml/>", "in.xml", "out.docx", :docx)
-    expect(IsoDoc::Itu::WordConvert).not_to have_received(:new)
+  context "when :doc and :docx, one file, are written at once" do
+    let(:running) { [] }
+
+    before do
+      adapter = instance_double(IsoDoc::Itu::Docx::Adapter)
+      allow(IsoDoc::Itu::Docx::Adapter).to receive(:new).and_return(adapter)
+      allow(adapter).to receive(:convert) do
+        running << :start
+        sleep 0.05
+        running << :end
+      end
+    end
+
+    it "writes one after the other" do
+      %i[doc docx].map do |format|
+        Thread.new { processor.output("<xml/>", "in.xml", "out.doc", format) }
+      end.each(&:join)
+      expect(running).to eq %i[start end start end]
+    end
   end
 
-  it "feeds :docx and the legacy formats from the presentation XML" do
+  # Word output goes through the ITU DOCX adapter, built on
+  # metanorma-iso's isodoc/iso/docx, which 3.4.x does not have.
+  context "with the metanorma-iso the gemspec admits" do
+    let(:requirement) do
+      gemspec = Gem::Specification.load(
+        File.expand_path("../../metanorma-itu.gemspec", __dir__),
+      )
+      gemspec.dependencies.find { |d| d.name == "metanorma-iso" }.requirement
+    end
+
+    def admits?(version)
+      requirement.satisfied_by?(Gem::Version.new(version))
+    end
+
+    it "admits no metanorma-iso older than 3.5.74" do
+      expect(%w[3.4.2 3.4.10 3.5.73 3.5.74].map { |v| admits?(v) })
+        .to eq [false, false, false, true]
+    end
+
+    it "is met by the loaded metanorma-iso, which has the ISO DOCX adapter" do
+      expect([admits?(Gem.loaded_specs["metanorma-iso"].version.to_s),
+              $LOAD_PATH.resolve_feature_path("isodoc/iso/docx/adapter")
+                &.first])
+        .to eq [true, :rb]
+    end
+  end
+
+  it "has no legacy Word converter" do
+    expect(defined?(IsoDoc::Itu::WordConvert)).to be_nil
+  end
+
+  it "feeds :doc, :docx and the other formats from the presentation XML" do
     expect(%i[docx doc html pdf].map { |e| processor.use_presentation_xml(e) })
       .to all(be true)
   end
@@ -68,22 +130,14 @@ RSpec.describe Metanorma::Itu::Processor do
     it "keeps the term definition and body paragraphs" do
       expect(body).to include("Def.", "This Recommendation covers a sample.")
     end
-  end
 
-  it "keeps :doc on the legacy WordConvert" do
-    legacy = instance_double(IsoDoc::Itu::WordConvert, convert: nil)
-    allow(IsoDoc::Itu::WordConvert).to receive(:new).and_return(legacy)
-    allow(Metanorma::Docx).to receive(:convert)
-    processor.output("<xml/>", "in.xml", "out.doc", :doc)
-    expect(legacy).to have_received(:convert)
-  end
-
-  it "does not send :doc to Metanorma::Docx" do
-    legacy = instance_double(IsoDoc::Itu::WordConvert, convert: nil)
-    allow(IsoDoc::Itu::WordConvert).to receive(:new).and_return(legacy)
-    allow(Metanorma::Docx).to receive(:convert)
-    processor.output("<xml/>", "in.xml", "out.doc", :doc)
-    expect(Metanorma::Docx).not_to have_received(:convert)
+    it "writes :doc asked for as test.doc into test.docx" do
+      body
+      FileUtils.rm_f("test.docx")
+      processor.output(nil, "test.presentation.xml", "test.doc", :doc)
+      expect([File.exist?("test.doc"), File.binread("test.docx", 2)])
+        .to eq [false, "PK"]
+    end
   end
 
   it "registers version against metanorma" do

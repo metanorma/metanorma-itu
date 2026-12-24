@@ -65,79 +65,11 @@ RSpec.describe Metanorma::Itu do
          </preface>
       </itu-standard>
     OUTPUT
-    doc = <<~OUTPUT
-       <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US">
-          <div class="WordSection1">
-            <p>&#xA0;</p>
-          </div>
-          <p class="section-break">
-            <br clear="all" class="section" />
-          </p>
-          <div class="WordSection2">
-            <p class="page-break">
-              <br clear="all" style="mso-special-character:line-break;page-break-before:always" />
-            </p>
-            <div id="_" class="TOC">
-              <p class="zzContents">Table of Contents</p>
-              <p style="tab-stops:right 17.0cm"><span style="mso-tab-count:1">&#xA0; </span><b>Page</b></p>
-            </div>
-            <div id="_">
-              <h1 class="IntroTitle">Foreword</h1>
-              <p class="TableTitle" style="text-align:center;">
-        Deflist
-      </p>
-              <div align="center" class="table_container">
-                <table id="A" class="dl" style="mso-table-anchor-horizontal:column;mso-table-overlap:never;">
-                  <colgroup>
-                    <col width="20%" />
-                    <col width="80%" />
-                  </colgroup>
-                  <tbody>
-                    <tr>
-                      <th valign="top" style="font-weight:bold;page-break-after:avoid;">A</th>
-                      <td valign="top" style="page-break-after:avoid;">B</td>
-                    </tr>
-                    <tr>
-                      <th valign="top" style="font-weight:bold;page-break-after:avoid;">C</th>
-                      <td valign="top" style="page-break-after:avoid;">D</td>
-                    </tr>
-                    <tr>
-                      <th valign="top" style="font-weight:bold;page-break-after:auto;">E</th>
-                      <td valign="top" style="page-break-after:auto;">
-                        <div class="figdl">
-                          <p style="text-indent: -2.0cm; margin-left: 2.0cm; tab-stops: 2.0cm;">F<span style="mso-tab-count:1">&#xA0; </span>G</p>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td colspan="2">
-                        <div class="Note"><p class="Note"><span class="note_label">NOTE</span></p>hien?</div>
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </div>
-            <p>&#xA0;</p>
-          </div>
-          <p class="section-break">
-            <br clear="all" class="section" />
-          </p>
-          <div class="WordSection3"></div>
-        </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_html4_equivalent_to doc
   end
 
   it "processes formulae" do
@@ -227,93 +159,11 @@ RSpec.describe Metanorma::Itu do
          </preface>
       </iso-standard>
     OUTPUT
-    word = <<~OUTPUT
-      <body lang="EN-US" link="blue" vlink="#954F72">
-         <div class="WordSection1">
-            <p> </p>
-         </div>
-         <p class="section-break">
-            <br clear="all" class="section"/>
-         </p>
-         <div class="WordSection2">
-            <p class="page-break">
-               <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-            </p>
-            <div id="_" class="TOC">
-               <p class="zzContents">Table of Contents</p>
-               <p style="tab-stops:right 17.0cm"><span style="mso-tab-count:1">  </span><b>Page</b></p>
-            </div>
-            <div id="_">
-               <h1 class="IntroTitle">Foreword</h1>
-               <div id="_" style="page-break-after: avoid;page-break-inside: avoid;">
-                  <div class="formula">
-                     <p class="formula"><span style="mso-tab-count:1">  </span><span class="stem">(#(r = 1 %)#)</span></p>
-                  </div>
-                  <p style="page-break-after: avoid;">where</p>
-                  <div class="key formula_dl">
-                     <div align="left">
-                        <table id="_" style="text-align:left;" class="formula_dl">
-                           <tr>
-                              <td valign="top" align="left">
-                                 <p align="left" style="margin-left:0pt;text-align:left;">
-                                    <span class="stem">(#(r)#)</span>
-                                 </p>
-                              </td>
-                              <td valign="top">
-                                 <p id="_">is the repeatability limit.</p>
-                              </td>
-                           </tr>
-                        </table>
-                     </div>
-                  </div>
-               </div>
-               <div id="_" style="page-break-after: avoid;page-break-inside: avoid;">
-                  <div class="formula">
-                     <p class="formula"><span style="mso-tab-count:1">  </span><span class="stem">(#(r = 1 %)#)</span></p>
-                  </div>
-                  <p style="page-break-after: avoid;">where:</p>
-                  <div class="key formula_dl">
-                     <div align="left">
-                        <table id="_" style="text-align:left;" class="formula_dl">
-                           <tr>
-                              <td valign="top" align="left">
-                                 <p align="left" style="margin-left:0pt;text-align:left;"><span class="stem">(#(r)#)</span></p>
-                              </td>
-                              <td valign="top">
-                                 <p id="_">is the repeatability limit.</p>
-                              </td>
-                           </tr>
-                           <tr>
-                              <td valign="top" align="left">
-                                 <p align="left" style="margin-left:0pt;text-align:left;"><span class="stem">(#(s)#)</span></p>
-                              </td>
-                              <td valign="top">
-                                 <p id="_">is the other repeatability limit.</p>
-                              </td>
-                           </tr>
-                        </table>
-                     </div>
-                  </div>
-               </div>
-            </div>
-            <p> </p>
-         </div>
-         <p class="section-break">
-            <br clear="all" class="section"/>
-         </p>
-         <div class="WordSection3"></div>
-      </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(/^.*<body/m, "<body")
-      .sub(/<\/body>.*$/m, "</body>")))
-      .to be_html4_equivalent_to word
   end
 
   it "processes tables" do
@@ -777,174 +627,11 @@ RSpec.describe Metanorma::Itu do
        </iso-standard>
     OUTPUT
 
-    word = <<~OUTPUT
-      <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US">
-        <div class="WordSection1">
-          <p>&#xA0;</p>
-        </div>
-        <p class="section-break">
-          <br clear="all" class="section" />
-        </p>
-        <div class="WordSection2">
-          <p class="page-break">
-            <br clear="all" style="mso-special-character:line-break;page-break-before:always" />
-          </p>
-          <div id="_" class="TOC">
-            <p class="zzContents">Table of Contents</p>
-            <p style="tab-stops:right 17.0cm"><span style="mso-tab-count:1">&#xA0; </span><b>Page</b></p>
-          </div>
-          <div id="fwd">
-            <h1 class="IntroTitle">Foreword</h1>
-            <p class="TableTitle" style="text-align:center;">Table 1&#xA0;&#x2014; Repeatability and reproducibility of <i>husked</i> rice yield<span style="mso-bookmark:_Ref" class="MsoFootnoteReference"><a class="FootnoteRef" epub:type="footnote" href="#fn:_">1</a></span></p>
-            <div align="center" class="table_container">
-              <table id="tableD-1" class="MsoISOTable" style="mso-table-anchor-horizontal:column;mso-table-overlap:never;border-spacing:0;border-width:1px;page-break-after: avoid;page-break-inside: avoid;" title="tool tip" summary="long desc" width="70%">
-                <colgroup>
-                  <col width="30%" />
-                  <col width="20%" />
-                  <col width="20%" />
-                  <col width="20%" />
-                  <col width="10%" />
-                </colgroup>
-                <thead>
-                  <tr style="mso-yfti-firstrow:yes;display:table-header-group;">
-                    <td rowspan="2" valign="top" align="left" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:avoid;">Description</td>
-                    <td colspan="4" valign="top" align="center" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;mso-border-bottom-alt:solid windowtext 1.0pt;page-break-after:avoid;">Rice sample</td>
-                  </tr>
-                  <tr style="mso-yfti-firstrow:yes;display:table-header-group;">
-                    <td valign="top" align="left" style="border-top:none;mso-border-top-alt:none;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:avoid;">Arborio</td>
-                    <td valign="top" align="center" style="border-top:none;mso-border-top-alt:none;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:avoid;">Drago<a href="#ftntableD-1a" class="TableFootnoteRef">a)</a></td>
-                    <td valign="top" align="center" style="border-top:none;mso-border-top-alt:none;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:avoid;">Balilla<a href="#ftntableD-1a" class="TableFootnoteRef">a)</a></td>
-                    <td valign="top" align="center" style="border-top:none;mso-border-top-alt:none;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:avoid;">Thaibonnet</td>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th valign="top" align="left" style="font-weight:bold;border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;mso-border-bottom-alt:solid windowtext 1.0pt;page-break-after:avoid;">Number of laboratories retained after eliminating outliers</th>
-                    <td valign="top" align="center" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;mso-border-bottom-alt:solid windowtext 1.0pt;page-break-after:avoid;">13</td>
-                    <td valign="top" align="center" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;mso-border-bottom-alt:solid windowtext 1.0pt;page-break-after:avoid;">11</td>
-                    <td valign="top" align="center" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;mso-border-bottom-alt:solid windowtext 1.0pt;page-break-after:avoid;">13</td>
-                    <td valign="top" align="center" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;mso-border-bottom-alt:solid windowtext 1.0pt;page-break-after:avoid;">13</td>
-                  </tr>
-                  <tr>
-                    <td valign="top" align="left" style="border-top:none;mso-border-top-alt:none;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:auto;">Mean value, g/100 g</td>
-                    <td valign="top" align="center" style="border-top:none;mso-border-top-alt:none;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:auto;">81,2</td>
-                    <td valign="top" align="center" style="border-top:none;mso-border-top-alt:none;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:auto;">82,0</td>
-                    <td valign="top" align="center" style="border-top:none;mso-border-top-alt:none;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:auto;">81,8</td>
-                    <td valign="top" align="center" style="border-top:none;mso-border-top-alt:none;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:auto;">77,7</td>
-                  </tr>
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td valign="top" align="left" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:0pt;mso-border-bottom-alt:0pt;page-break-after:auto;">Reproducibility limit, <span class="stem">(#(R)#)</span> (= 2,83 <span class="stem">(#(s_R)#)</span>)</td>
-                    <td valign="top" align="center" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:0pt;mso-border-bottom-alt:0pt;page-break-after:auto;">2,89</td>
-                    <td valign="top" align="center" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:0pt;mso-border-bottom-alt:0pt;page-break-after:auto;">0,57</td>
-                    <td valign="top" align="center" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:0pt;mso-border-bottom-alt:0pt;page-break-after:auto;">2,26</td>
-                    <td valign="top" align="center" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:0pt;mso-border-bottom-alt:0pt;page-break-after:auto;">
-                      <div class="figdl">
-                        <p style="text-indent: -2.0cm; margin-left: 2.0cm; tab-stops: 2.0cm;">6,06<span style="mso-tab-count:1">&#xA0; </span>Definition</p>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td colspan="5" style="border-top:0pt;mso-border-top-alt:0pt;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;">
-                      <div class="key">
-                        <p style="page-break-after: avoid;">
-                          <b>Key</b>
-                        </p>
-                        <div class="figdl">
-                          <p style="text-indent: -2.0cm; margin-left: 2.0cm; tab-stops: 2.0cm;">Drago<span style="mso-tab-count:1">&#xA0; </span>A type of rice</p>
-                        </div>
-                      </div>
-                      <div class="BlockSource">
-                        <p>[SOURCE: <a href="#ISO712">[ISO&#xA0;712],  Section 1</a> &#x2014; with adjustments;
-        <a href="#ISO712">[ISO&#xA0;712],  Section 2</a>
-      ]</p>
-                      </div>
-                      <div class="Note">
-                        <p class="Note"><span class="note_label">NOTE&#xA0;&#x2013;&#xA0;</span>This is a table about rice</p>
-                      </div>
-                      <aside id="ftntableD-1a">
-                        <p id="_"><span class="TableFootnoteRef">a)</span><span style="mso-tab-count:1">&#xA0; </span>Parboiled rice.</p>
-                      </aside>
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-            <div align="center" class="table_container">
-              <table id="tableD-2" class="MsoISOTable" style="mso-table-anchor-horizontal:column;mso-table-overlap:never;border-spacing:0;border-width:1px;">
-                <tbody>
-                  <tr>
-                    <td valign="top" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:auto;">A</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <p>&#xA0;</p>
-        </div>
-        <p class="section-break">
-          <br clear="all" class="section" />
-        </p>
-        <div class="WordSection3">
-          <div>
-            <h1>1<span class="fmt-clause-delim">.</span><span style="mso-tab-count:1">&#xA0; </span>Normative References</h1>
-            <table class="biblio" border="0">
-              <tbody>
-                <tr id="ISO712" class="NormRef">
-                  <td style="vertical-align:top">[ISO&#xA0;712]</td>
-                  <td>ISO&#xA0;712, <i>Cereals and cereal products</i>.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="page-break">
-            <br clear="all" style="mso-special-character:line-break;page-break-before:always" />
-          </p>
-          <div id="Annex1" class="Section3">
-            <p style="display:none;" class="variant-title-toc">Annex A</p>
-            <h1 class="Annex">
-              <b>Annex A</b>
-            </h1>
-            <p class="annex_obligation">(This annex forms an integral part of this .)</p>
-            <p class="TableTitle" style="text-align:center;">Table A.1</p>
-            <div align="center" class="table_container">
-              <table id="AnnexTable" class="MsoISOTable" style="mso-table-anchor-horizontal:column;mso-table-overlap:never;border-spacing:0;border-width:1px;">
-                <tbody>
-                  <tr>
-                    <td valign="top" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:auto;">A</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="TableTitle" style="text-align:center;">Table</p>
-            <div align="center" class="table_container">
-              <table class="MsoISOTable" style="mso-table-anchor-horizontal:column;mso-table-overlap:never;border-spacing:0;border-width:1px;">
-                <tbody>
-                  <tr>
-                    <td valign="top" style="border-top:solid windowtext 1.5pt;mso-border-top-alt:solid windowtext 1.5pt;border-bottom:solid windowtext 1.5pt;mso-border-bottom-alt:solid windowtext 1.5pt;page-break-after:auto;">B</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <aside id="fn:_">
-            <p>X</p>
-          </aside>
-        </div>
-      </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
-     .convert("test", pres_output, true)
-     .gsub(%r{^.*<body}m, "<body")
-     .gsub(%r{</body>.*}m, "</body>")
-     .gsub(/mso-bookmark:_Ref\d+/, "mso-bookmark:_Ref")))
-      .to be_html4_equivalent_to word
   end
 
   it "processes unordered lists" do
@@ -1240,69 +927,12 @@ RSpec.describe Metanorma::Itu do
          </preface>
       </iso-standard>
     OUTPUT
-    doc = <<~OUTPUT
-      <body lang="EN-US" link="blue" vlink="#954F72">
-         <div class="WordSection1">
-           <p> </p>
-         </div>
-         <p class="section-break">
-           <br clear="all" class="section"/>
-         </p>
-         <div class="WordSection2">
-           <p class="page-break">
-             <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-           </p>
-           <div id="_" class="TOC">
-             <p class="zzContents">Table of Contents</p>
-             <p style="tab-stops:right 17.0cm"><span style="mso-tab-count:1">  </span><b>Page</b></p>
-           </div>
-           <div id="_">
-             <h1 class="IntroTitle">Foreword</h1>
-             <div class="ol_wrap">
-               <ol class="steps" id="_">
-                 <li id="_">
-                   <p id="_">all information necessary for the complete identification of the sample;</p>
-                 </li>
-                 <li id="_">
-                   <div class="ol_wrap">
-                     <ol id="A" start="3">
-                       <li id="_">
-                         <p id="_">a reference to this document (i.e. ISO 17301-1);</p>
-                       </li>
-                       <li id="_">
-                         <div class="ol_wrap">
-                           <ol id="B">
-                             <li id="_">
-                               <p id="_">the sampling method used;</p>
-                             </li>
-                           </ol>
-                         </div>
-                       </li>
-                     </ol>
-                   </div>
-                 </li>
-               </ol>
-             </div>
-           </div>
-           <p> </p>
-         </div>
-         <p class="section-break">
-           <br clear="all" class="section"/>
-         </p>
-         <div class="WordSection3"></div>
-       </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_html4_equivalent_to doc
   end
 
   it "capitalises table titles" do
@@ -1440,49 +1070,6 @@ RSpec.describe Metanorma::Itu do
       .to be_xml_equivalent_to presxml
   end
 
-  it "post-processes steps class of ordered lists (Word)" do
-    FileUtils.rm_f "test.doc"
-    FileUtils.rm_f "test.html"
-    IsoDoc::Itu::WordConvert.new({}).convert("test", <<~INPUT, false)
-          <iso-standard xmlns="http://riboseinc.com/isoxml">
-          <preface><foreword id="A"  displayorder="1">
-          <ol id="_ae34a226-aab4-496d-987b-1aa7b6314026" class="steps">
-        <li>
-          <p id="_0091a277-fb0e-424a-aea8-f0001303fe78">all information necessary for the complete identification of the sample;</p>
-        </li>
-        <ol>
-        <li>
-          <p id="_8a7b6299-db05-4ff8-9de7-ff019b9017b2">a reference to this document (i.e. ISO 17301-1);</p>
-        </li>
-        <ol>
-        <li>
-          <p id="_ea248b7f-839f-460f-a173-a58a830b2abe">the sampling method used;</p>
-        </li>
-        </ol>
-        </ol>
-      </ol>
-      </foreword></preface>
-      </iso-standard>
-    INPUT
-    expect(File.exist?("test.doc")).to be true
-    html = Nokogiri::HTML(File.read("test.doc")
-      .sub(/^.*<html/m, "<html").sub(/<\/html>.*$/m, "</html>"))
-      .at("//*[@id = 'A']").parent.to_xhtml
-    expect(strip_guid(html))
-      .to be_html4_equivalent_to <<~OUTPUT
-            <div><a name="A" id="A"></a>
-          <p class='h1Preface'></p>
-          <div class="ol_wrap">
-          <p style='mso-list:l4 level1 lfo1;' class='MsoListParagraphCxSpFirst'> all information necessary for the complete identification of the sample; </p>
-          <div class="ol_wrap">
-          <p style='mso-list:l4 level1 lfo2;' class='MsoListParagraphCxSpFirst'> a reference to this document (i.e. ISO 17301-1); </p>
-          <div class="ol_wrap">
-          <p style='mso-list:l4 level1 lfo3;;mso-list:l4 level1 lfo4;' class='MsoListParagraphCxSpFirst'> the sampling method used; </p>
-          </div></div></div>
-        </div>
-      OUTPUT
-  end
-
   it "processes unlabelled notes" do
     input = <<~INPUT
           <iso-standard xmlns="http://riboseinc.com/isoxml">
@@ -1513,51 +1100,12 @@ RSpec.describe Metanorma::Itu do
        </iso-standard>
     INPUT
 
-    doc = <<~OUTPUT
-      <body lang='EN-US' link='blue' vlink='#954F72'>
-           <div class='WordSection1'>
-             <p>&#160;</p>
-           </div>
-           <p class="section-break">
-             <br clear='all' class='section'/>
-           </p>
-           <div class='WordSection2'>
-               <p class="page-break">
-                <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-              </p>
-              <div class="TOC" id="_">
-                <p class="zzContents">Table of Contents</p>
-                <p style="tab-stops:right 17.0cm"><span style="mso-tab-count:1">  </span><b>Page</b></p>
-              </div>
-             <div id="A">
-               <h1 class="IntroTitle">Foreword</h1>
-               <div class='Note'>
-                 <p class="Note">
-                   These results are based on a study carried out on three different
-                   types of kernel.
-                 </p>
-               </div>
-             </div>
-             <p>&#160;</p>
-           </div>
-           <p class="section-break">
-             <br clear='all' class='section'/>
-           </p>
-           <div class='WordSection3'>
-           </div>
-         </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_html4_equivalent_to doc
   end
 
   it "processes sequences of notes" do
@@ -1636,62 +1184,11 @@ RSpec.describe Metanorma::Itu do
        </iso-standard>
     INPUT
 
-    doc = <<~OUTPUT
-      <body lang='EN-US' link='blue' vlink='#954F72'>
-               <div class='WordSection1'>
-                 <p>&#160;</p>
-               </div>
-               <p class="section-break">
-                 <br clear='all' class='section'/>
-               </p>
-               <div class='WordSection2'>
-                   <p class="page-break">
-                    <br clear="all" style="mso-special-character:line-break;page-break-before:always"/>
-                  </p>
-                  <div class="TOC" id="_">
-                    <p class="zzContents">Table of Contents</p>
-                    <p style="tab-stops:right 17.0cm"><span style="mso-tab-count:1">  </span><b>Page</b></p>
-                  </div>
-                 <div id="A">
-                   <h1 class="IntroTitle">Foreword</h1>
-                   <div id='note1' class='Note'>
-                     <p class="Note">
-                       <span class='note_label'>NOTE 1 – </span>
-                       These results are based on a study carried out on three different
-                       types of kernel.
-                     </p>
-                   </div>
-                   <div id='note2' class='Note'>
-                     <p class="Note">
-                       <span class='note_label'>NOTE 2 – </span>
-                       These results are based on a study carried out on three different
-                       types of kernel.
-                     </p>
-                     <p class='Note' id='_'>
-                       These results are based on a study carried out on three different
-                       types of kernel.
-                     </p>
-                   </div>
-                 </div>
-                 <p>&#160;</p>
-               </div>
-               <p class="section-break">
-                 <br clear='all' class='section'/>
-               </p>
-               <div class='WordSection3'>
-               </div>
-             </body>
-    OUTPUT
     pres_output = IsoDoc::Itu::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
-    expect(strip_guid(IsoDoc::Itu::WordConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to be_html4_equivalent_to doc
   end
 end

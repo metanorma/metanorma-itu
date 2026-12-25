@@ -37,6 +37,7 @@ module Metanorma
                     error: "(terms) %s: %s",
                     severity: 2 },
       }.freeze
+      Ractor.make_shareable(ITU_LOG_MESSAGES)
       # rubocop:enable Naming/VariableNumber
 
       def log_messages

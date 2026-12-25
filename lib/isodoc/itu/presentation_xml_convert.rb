@@ -6,7 +6,6 @@ require_relative "presentation_preface"
 require_relative "presentation_ref"
 require_relative "presentation_contribution"
 require_relative "presentation_section"
-require_relative "../../nokogiri/xml"
 
 module IsoDoc
   module Itu
@@ -82,7 +81,7 @@ module IsoDoc
 
       def capitalise_unless_text_transform(elem)
         css = nil
-        elem.traverse_topdown do |n|
+        elem.traverse do |n|
           n.name == "span" && n["style"].include?("text-transform") and
             css = n
           (n.text? && /\S/.match?(n.text)) or next

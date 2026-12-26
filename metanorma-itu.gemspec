@@ -30,7 +30,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "metanorma-plugin-glossarist", "~> 0.5"
   spec.add_dependency "metanorma-plugin-lutaml", "~> 0.7", ">= 0.7.74"
   spec.add_dependency "metanorma-plugin-plantuml", "~> 1.0.0"
-  spec.add_dependency "lutaml", "~> 0.12.20"
+  spec.add_dependency "lutaml", "~> 0.12.48"
   # Word output uses the ITU DOCX adapter, built on metanorma-iso's
   # isodoc/iso/docx (absent before 3.5; verified on the 3.5.74 release).
   spec.add_dependency "metanorma-iso", ">= 3.5.74"

@@ -87,6 +87,13 @@ module RoundtripHelper
     end
   end
 
+  # Extract bibdata ext doctype texts, in order. Relaton's ITU doctype
+  # carries the content and abbreviation (not the localized language
+  # attribute), so the comparison is on the entry texts.
+  def self.bibdata_doctypes(doc)
+    doc.css("bibdata > ext > doctype").map { |t| t.text.strip }
+  end
+
   # Extract status stage text.
   def self.status_stage(doc)
     doc.at_css("bibdata > status stage")&.text&.strip

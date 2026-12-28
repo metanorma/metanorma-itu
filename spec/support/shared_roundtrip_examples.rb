@@ -39,6 +39,10 @@ RSpec.shared_examples "xml round-trip" do |flavor_dir:, doc_class: nil, full: tr
         expect(RoundtripHelper.bibdata_titles(roundtrip_noko)).to eq(RoundtripHelper.bibdata_titles(original_noko))
       end
 
+      it "round-trips bibdata doctypes" do
+        expect(RoundtripHelper.bibdata_doctypes(roundtrip_noko)).to eq(RoundtripHelper.bibdata_doctypes(original_noko))
+      end
+
       it "round-trips status stage" do
         expect(RoundtripHelper.status_stage(roundtrip_noko)).to eq(RoundtripHelper.status_stage(original_noko))
       end

@@ -100,6 +100,41 @@ RSpec.describe "Metanorma::Itu::Html::Renderer" do
     expect(page.at_css("main").text).not_to include("Recommendation ITU-T Z.999")
   end
 
+  # The cover reads the Relaton ITU item: the doctype code from the
+  # duplicate language-variant <doctype> entries (not the localized
+  # display name), the ITU docnumber, and the resolution title lines.
+  it "renders the ITU cover doctype, docnumber and resolution title from the Relaton item" do
+    xml = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="itu">
+        <bibdata type="standard">
+          <title language="en" type="main">Invented widget rules</title>
+          <title language="en" type="resolution">Resolution 1</title>
+          <title language="en" type="resolution-placedate">(Atlantis, 2099)</title>
+          <docnumber>Z.999</docnumber>
+          <docidentifier type="ITU" primary="true">ITU-T Z.999</docidentifier>
+          <ext>
+            <doctype language="en">Recommendation Annex</doctype>
+            <doctype language="">recommendation-annex</doctype>
+            <flavor>itu</flavor>
+          </ext>
+        </bibdata>
+        <sections>
+          <clause id="c1" displayorder="1"><fmt-title depth="1">Scope</fmt-title><p id="p1">Body text.</p></clause>
+        </sections>
+      </metanorma>
+    XML
+    model = Metanorma::Itu::Document::Root.from_xml(xml)
+    page = Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+
+    expect(page.at_css(".cover-doctype")&.text&.strip)
+      .to eq("Recommendation Annex")
+    expect(page.at_css(".cover-meta").text).to include("Z.999")
+    expect(page.at_css(".cover-supertitle")&.text&.strip)
+      .to eq("Resolution 1")
+    expect(page.at_css(".cover-subtitle")&.text&.strip)
+      .to eq("(Atlantis, 2099)")
+  end
+
   it "is the renderer the flavor registry resolves" do
     require "metanorma-core"
     entry = Metanorma::Core::Flavors.find(:itu)

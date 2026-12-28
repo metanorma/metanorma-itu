@@ -15,6 +15,7 @@ end
 
 module Metanorma
   module Itu::Document
+    autoload :Doctype, "metanorma/itu/document/doctype"
     autoload :Root, "metanorma/itu/document/root"
   end
 end

@@ -10,7 +10,7 @@ gem "guard-rspec", "~> 4.7"
 gem "kaleidl", "~> 0.1"
 gem "metanorma", github: "metanorma/metanorma", branch: "feat/mxg-stack"
 gem "metanorma-iso", github: "metanorma/metanorma-iso",
-    branch: "feat/ceradoc-metadata-front-end"
+    branch: "feat/mxg-stack"
 gem "openssl"
 gem "rake", "~> 13.0"
 gem "rspec", "~> 3.6"

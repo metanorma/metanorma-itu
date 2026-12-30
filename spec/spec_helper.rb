@@ -5,6 +5,7 @@ end
 
 require "bundler/setup"
 require "asciidoctor"
+require "nokogiri"
 require "metanorma-itu"
 require "metanorma-standoc"
 require "rspec/matchers"

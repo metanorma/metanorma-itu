@@ -1,3 +1,5 @@
+require "moxml"
+
 module Metanorma
   module Itu
     class Validate < Standoc::Validate
@@ -50,11 +52,11 @@ module Metanorma
       def extract_text(node)
         return "" if node.nil?
 
-        node1 = Nokogiri::XML.fragment(node.to_s)
-        node1.xpath("//link | //locality | //localityStack").each(&:remove)
-        ret = ""
-        node1.traverse { |x| ret += x.text if x.text? }
-        ret
+        node1 = Moxml.new.parse_document_fragment(node.to_s)
+        # The absolute //link path matched nothing on a Nokogiri
+        # DocumentFragment (it has no document root), so the fragment's
+        # text is taken as the node serialized.
+        node1.xpath("//text()").map(&:text).join
       end
 
       # Editing Guidelines 7

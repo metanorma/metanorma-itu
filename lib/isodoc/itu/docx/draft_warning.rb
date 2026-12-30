@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
 require_relative "ooxml"
 
 module IsoDoc
@@ -27,7 +27,7 @@ module IsoDoc
         private
 
         def extract
-          doc = Nokogiri::XML(@document, &:huge)
+          doc = Moxml.parse(@document, strict: false)
           clause = doc.at("//*[local-name()='boilerplate']" \
                           "//*[@anchor='#{MARK}' or @id='#{MARK}']") or return
           @paragraphs = read(clause)

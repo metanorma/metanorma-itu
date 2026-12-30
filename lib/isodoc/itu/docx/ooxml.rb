@@ -27,10 +27,10 @@ module IsoDoc
           (number.to_f * TWIPS.fetch(unit, 20.0)).round
         end
 
-        # +node+ as XML without Nokogiri's indentation, which would add
-        # white space to the text of inline elements.
+        # +node+ as XML without indentation, which would add white space
+        # to the text of inline elements.
         def unindented(node)
-          node.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML)
+          node.to_xml(encoding: "UTF-8", indent: 0, expand_empty: false)
         end
 
         def escape(text)

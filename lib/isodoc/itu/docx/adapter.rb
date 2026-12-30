@@ -4,6 +4,7 @@
 # processor and its IsoDoc::WordConvert subclass, gone upstream.
 require "isodoc/iso/docx"
 require "isodoc/iso/docx/adapter"
+require "moxml"
 require "fileutils"
 require "tmpdir"
 require_relative "layout"
@@ -147,7 +148,7 @@ module IsoDoc
         # The preface sections the ISO preface model drops, parsed as
         # clauses, by element name.
         def unmodelled_preface_sections
-          xml = Nokogiri::XML(@xml, &:huge)
+          xml = Moxml.parse(@xml, strict: false)
           UNMODELLED_PREFACE.to_h do |name|
             nodes = xml.xpath("/*/*[local-name()='preface']" \
                               "/*[local-name()='#{name}']")
@@ -249,7 +250,7 @@ module IsoDoc
         end
 
         def title_nodes
-          xml = Nokogiri::XML(@xml, &:huge)
+          xml = Moxml.parse(@xml, strict: false)
           xml.xpath("/*/*[local-name()='sections']/*[local-name()='p']" \
                     "[starts-with(@class, 'zzSTDTitle')]")
             .sort_by { |p| p["displayorder"].to_i }

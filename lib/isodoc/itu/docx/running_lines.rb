@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
 require_relative "paragraphs"
 
 module IsoDoc
@@ -23,7 +23,9 @@ module IsoDoc
                  #{MARK}field-end(?:(?!-->).)*-->/mx
 
         def initialize(meta, stylesheet)
-          @html = Nokogiri::HTML(with_fields(meta.render("header.html")))
+          # html4: the libxml2 reading of the Word HTML template.
+          @html = Moxml.new.parse_html(with_fields(meta.render("header.html")),
+                                       mode: :html4)
           @paragraphs = Paragraphs.new(stylesheet)
         end
 

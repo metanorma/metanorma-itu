@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
 require_relative "ooxml"
 
 module IsoDoc
@@ -22,7 +22,7 @@ module IsoDoc
         def self.fill(xml)
           return xml unless xml.match?(EMPTY)
 
-          doc = Nokogiri::XML(xml, &:huge)
+          doc = Moxml.parse(xml, strict: false)
           doc.xpath("//*[local-name()='ol']").each { |list| new(list).fill }
           Ooxml.unindented(doc)
         end

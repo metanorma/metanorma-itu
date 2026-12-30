@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
 require "uniword"
 require_relative "layout_table"
 require_relative "ooxml"
@@ -60,7 +60,10 @@ module IsoDoc
         def add_page(doc, template, &)
           template or return
           @doc = doc
-          html = Nokogiri::HTML(@meta.render(template))
+          # html4: the libxml2 reading of the Word HTML template, where a
+          # self-closing non-void element (<div class="draft-warning"/>) is
+          # an empty element, not an open one.
+          html = Moxml.new.parse_html(@meta.render(template), mode: :html4)
           add_draft_warning(html)
           add_placed_pictures(html)
           add_blocks(html.at("//body") || html, &)

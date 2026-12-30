@@ -1,3 +1,5 @@
+require "moxml"
+
 module IsoDoc
   module Itu
     class PresentationXMLConvert < IsoDoc::PresentationXMLConvert
@@ -41,7 +43,7 @@ module IsoDoc
       end
 
       def bold_and_upcase(xml)
-        x = Nokogiri::XML("<root>#{xml}</root>")
+        x = Moxml.parse("<root>#{xml}</root>", strict: false)
         x.traverse do |e|
           e.text? or next
           e.replace("<strong>#{e.text.upcase}</strong>")

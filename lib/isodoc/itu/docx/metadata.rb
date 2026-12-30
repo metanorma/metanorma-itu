@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
 require "isodoc"
 require "isodoc/itu"
 
@@ -17,7 +17,7 @@ module IsoDoc
         # warning on an unpublished one, each as [class, text].
         def initialize(xml, draft_warning = [])
           @draft_warning = draft_warning
-          docxml = Nokogiri::XML(xml, &:huge)
+          docxml = Moxml.parse(xml, strict: false)
           @converter = IsoDoc::Itu::XrefHost.new({})
           @converter.convert_init(xml, "document", false)
           @converter.info(docxml, nil)

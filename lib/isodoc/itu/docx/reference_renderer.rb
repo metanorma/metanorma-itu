@@ -16,7 +16,11 @@ module IsoDoc
           attribute_value(bibitem, :biblio_tag) and
             para << Uniword::Wordprocessingml::Run
               .new(tab: Uniword::Wordprocessingml::Tab.new)
-          super
+          ref = attribute_value(bibitem, :formatted_ref) ||
+            attribute_value(bibitem, :formattedref)
+          ref or return
+
+          @inline_renderer.render(ref, para)
         end
       end
     end

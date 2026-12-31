@@ -52,6 +52,9 @@ module IsoDoc
           Metanorma::Iso::Document::Sections::IsoAnnexSection => AnnexRenderer,
           Metanorma::Document::Components::BibData::BibliographicItem =>
             ReferenceRenderer,
+          # A references section's entries are metanorma-document
+          # ReferenceItem models.
+          Metanorma::Document::ReferenceItem => ReferenceRenderer,
         }.freeze
 
         def initialize(**)

@@ -4,6 +4,9 @@ SimpleCov.start do
 end
 
 require "bundler/setup"
+# Spec-only: the spec suite reads XML and HTML with Nokogiri; lib/ runs on
+# Moxml.
+require "nokogiri"
 require "asciidoctor"
 require "metanorma-itu"
 require "metanorma-standoc"

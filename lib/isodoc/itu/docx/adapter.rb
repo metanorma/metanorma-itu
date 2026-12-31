@@ -67,10 +67,6 @@ module IsoDoc
           with_template { super(xml, output_path) }
         end
 
-        def convert_model(*)
-          raise NotImplementedError, "ITU DOCX is converted from XML"
-        end
-
         private
 
         def read(input)

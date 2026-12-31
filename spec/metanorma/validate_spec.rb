@@ -13,7 +13,7 @@ RSpec.describe Metanorma::Itu do
 
       text
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("pizza is not a recognised document type")
   end
 
@@ -28,7 +28,7 @@ RSpec.describe Metanorma::Itu do
 
       text
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("pizza is not a recognised status")
   end
 
@@ -43,7 +43,7 @@ RSpec.describe Metanorma::Itu do
 
       text
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("does not match ITU document identifier conventions")
 
     Asciidoctor.convert(<<~INPUT, backend: :itu, header_footer: true)
@@ -56,7 +56,7 @@ RSpec.describe Metanorma::Itu do
 
       text
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .not_to include("does not match ITU document identifier conventions")
 
     Asciidoctor.convert(<<~INPUT, backend: :itu, header_footer: true)
@@ -78,7 +78,7 @@ RSpec.describe Metanorma::Itu do
 
       text
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .not_to include("does not match ITU document identifier conventions")
   end
 
@@ -94,7 +94,7 @@ RSpec.describe Metanorma::Itu do
 
       text
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("Recommendation Status determined inconsistent with AAP")
   end
 
@@ -110,7 +110,7 @@ RSpec.describe Metanorma::Itu do
 
       text
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("Recommendation Status undetermined inconsistent with TAP")
   end
 
@@ -123,7 +123,7 @@ RSpec.describe Metanorma::Itu do
 
       the definition of a term is a part of the specialized vocabulary of a particular field
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("term definition does not start with capital")
   end
 
@@ -136,7 +136,7 @@ RSpec.describe Metanorma::Itu do
 
       Part of the specialized vocabulary of a particular field
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("term definition does not end with period")
   end
 
@@ -149,7 +149,7 @@ RSpec.describe Metanorma::Itu do
 
       Part of the specialized vocabulary of a particular field
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("Fred: term is not lowercase")
   end
 
@@ -163,7 +163,7 @@ RSpec.describe Metanorma::Itu do
 
       Part of the specialized vocabulary of a particular field
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("Title includes series name")
   end
 
@@ -173,7 +173,7 @@ RSpec.describe Metanorma::Itu do
 
       Part of the specialized vocabulary of a particular field
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("No Summary has been provided")
   end
 
@@ -185,7 +185,7 @@ RSpec.describe Metanorma::Itu do
       == Abstract
       Part of the specialized vocabulary of a particular field
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .not_to include("No Summary has been provided")
   end
 
@@ -195,7 +195,7 @@ RSpec.describe Metanorma::Itu do
 
       Part of the specialized vocabulary of a particular field
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("No Keywords have been provided")
   end
 
@@ -211,7 +211,7 @@ RSpec.describe Metanorma::Itu do
       == Abstract
       Part of the specialized vocabulary of a particular field
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .not_to include("No Keywords have been provided")
   end
 
@@ -227,7 +227,7 @@ RSpec.describe Metanorma::Itu do
       == Abstract
       This shall not pass.
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("Requirement possibly in preface")
   end
 
@@ -242,7 +242,7 @@ RSpec.describe Metanorma::Itu do
       [%unnumbered]
       == Clause
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("Unnumbered clause out of place")
 
     Asciidoctor.convert(<<~INPUT, backend: :itu, header_footer: true)
@@ -255,7 +255,7 @@ RSpec.describe Metanorma::Itu do
       [%unnumbered]
       == Clause
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .not_to include("Unnumbered clause out of place")
   end
 
@@ -273,7 +273,7 @@ RSpec.describe Metanorma::Itu do
       === Subclause
 
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("Unnumbered clause out of place")
     Asciidoctor.convert(<<~INPUT, backend: :itu, header_footer: true)
       = Transmission Systems and Media, Digital Systems and Networks: Software tools for speech and audio coding standardization
@@ -287,7 +287,7 @@ RSpec.describe Metanorma::Itu do
       [%unnumbered]
       == {blank}
     INPUT
-    expect(File.read("test.err.html"))
+    expect(File.read("test.diagnostics.json"))
       .to include("Unnumbered clause out of place")
   end
 
@@ -301,7 +301,7 @@ RSpec.describe Metanorma::Itu do
       [align=mid-air]
       Para
     INPUT
-    expect(File.read("test.err.html"))
-      .to include('value of attribute "align" is invalid; must be equal to')
+    expect(File.read("test.diagnostics.json"))
+      .to include('value of attribute \"align\" is invalid; must be equal to')
   end
 end

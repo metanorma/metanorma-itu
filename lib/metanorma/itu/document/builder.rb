@@ -996,7 +996,7 @@ module Metanorma
           {
             "blank" => "",
             "docyear" => boilerplate_docyear(bibdata),
-            "doctype" => boilerplate_doctype(bibdata),
+            "doctype" => boilerplate_doctype_condition(bibdata),
             "doctype_display" => boilerplate_doctype(bibdata),
             "ip_notice_received" => boilerplate_ip_notice(bibdata),
             "unpublished" => boilerplate_unpublished?(root),
@@ -1017,6 +1017,13 @@ module Metanorma
           return value.to_s unless value.to_s.empty?
 
           code.split(/[- ]/).map(&:capitalize).join(" ")
+        end
+
+        # The boilerplate template's Recommendation conditions also match an
+        # annex of a Recommendation (recommendation-annex).
+        def boilerplate_doctype_condition(bibdata)
+          value = boilerplate_doctype(bibdata)
+          value.start_with?("Recommendation") ? "Recommendation" : value
         end
 
         def boilerplate_ip_notice(bibdata)
@@ -1376,27 +1383,6 @@ module Metanorma
         end
 
         # ---- ITU block conventions -----------------------------------------
-
-        # ITU links always carry their display text: a URL link whose text
-        # is the URL itself renders the URL as text (the Asciidoctor form).
-        def inline(parent, node, path)
-          if node.is_a?(CORE::InlineElement) &&
-              node.resolve_format_type == "link"
-            element = C::Inline::LinkElement.new
-            element.id = node.id if node.id && !node.id.to_s.empty?
-            element.target = node.target
-            children = Array(node.children)
-            if children.empty?
-              text = node.content.to_s
-              text = node.target.to_s if text.empty? || text == element.target
-              append(element, "#text", smart_text(text)) unless text.empty?
-            else
-              inline_content(element, node, path)
-            end
-            return append(parent, "link", element)
-          end
-          super
-        end
 
         # ITU reads smart quotes back to straight quotes unless the document
         # sets :smartquotes:.

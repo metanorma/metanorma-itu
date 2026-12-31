@@ -1,5 +1,4 @@
 require "metanorma/itu"
-require "asciidoctor"
 require "metanorma/itu/presentation"
 require "metanorma-core"
 

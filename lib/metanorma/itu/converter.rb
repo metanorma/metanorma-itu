@@ -1,4 +1,3 @@
-require "asciidoctor"
 require "metanorma-standoc"
 require "fileutils"
 require "metanorma-utils"

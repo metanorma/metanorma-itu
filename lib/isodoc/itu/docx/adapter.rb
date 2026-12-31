@@ -67,8 +67,14 @@ module IsoDoc
           with_template { super(xml, output_path) }
         end
 
-        def convert_model(*)
-          raise NotImplementedError, "ITU DOCX is converted from XML"
+        # The ISO adapter's #convert parses the XML and calls this. Called
+        # on its own it has no XML to read the ITU layout from.
+        def convert_model(model, output_path, **)
+          unless @layout
+            raise NotImplementedError, "ITU DOCX is converted from XML"
+          end
+
+          super
         end
 
         private

@@ -569,7 +569,11 @@ module Metanorma
 
             at = "#{path}/children/#{index}"
             if child.is_a?(CORE::SectionElement)
-              append(terms, "term", build_term(child, at))
+              if has_child_sections?(child)
+                append(terms, "terms", build_terms_section(child, at))
+              else
+                append(terms, "term", build_term(child, at))
+              end
             else
               block(terms, child, at)
             end

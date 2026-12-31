@@ -15,7 +15,8 @@ module Metanorma
       end
 
       def bibrender_relaton(xml, renderings)
-        f = renderings[xml["id"]][:formattedref] or return
+        r = renderings[xml["id"]] or return
+        f = r[:formattedref] or return
         ids = reference_format_start(xml)
         f &&= "<formattedref>#{ids}#{f}</formattedref>"
         if x = xml.at(ns("./formattedref"))

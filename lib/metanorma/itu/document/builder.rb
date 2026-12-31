@@ -6,6 +6,14 @@ require "metanorma/standoc"
 module Metanorma
   module Itu
     module Document
+      # The bibliographic abstract the ITU make_abstract copies preserves the
+      # abstract's page break, which Relaton's block allowlist omits.
+      class AbstractWithPagebreak < ::Relaton::Bib::Abstract
+        def sanitizer_allowed
+          super + ["pagebreak"]
+        end
+      end
+
       # The ITU document builder over the Standoc document vocabulary: the
       # ITU bibliographic record (Relaton ITU), the ITU boilerplate, and the
       # ITU source conventions — the abstract copied into the bibliography,
@@ -344,17 +352,51 @@ module Metanorma
           section
         end
 
-        # The bibliography abstract: the abstract section's paragraphs
-        # without ids, copied into the bibliographic record (the ITU
-        # cleanup's make_abstract).
+        # The bibliography abstract: the abstract section's content without
+        # ids, copied into the bibliographic record (the ITU cleanup's
+        # make_abstract).
         def attach_bibdata_abstract(root, abstract)
-          paragraphs = Array(abstract.paragraphs)
-          return if paragraphs.empty? || !root.bibdata
+          blocks = abstract_ordered_blocks(abstract)
+          if abstract.respond_to?(:pagebreak)
+            Array(abstract.pagebreak).each do |pagebreak|
+              blocks << pagebreak unless blocks.any? do |block|
+                block.equal?(pagebreak)
+              end
+            end
+          end
+          blocks = Array(abstract.paragraphs) if blocks.empty?
+          return if blocks.empty? || !root.bibdata
 
-          content = paragraphs.map do |para|
-            para.to_xml(declaration: false)
+          content = blocks.map do |block|
+            block.to_xml(declaration: false)
           end.join("\n").gsub(/ id="[^"]*"/, "")
-          root.bibdata.abstract = [::Relaton::Bib::Abstract.new(content: content)]
+          root.bibdata.abstract = [
+            AbstractWithPagebreak.new(content: content),
+          ]
+        end
+
+        # The abstract's block children in document order (paragraphs,
+        # lists, tables, ...), excluding the section title.
+        def abstract_ordered_blocks(abstract)
+          rules = abstract.class.mappings_for(:xml).elements.select(&:to)
+          by_name = rules.to_h { |rule| [rule.name.to_s, rule] }
+          counts = Hash.new(0)
+          Array(abstract.element_order).filter_map do |entry|
+            next unless entry.respond_to?(:element?) && entry.element?
+
+            rule = by_name[entry.name.to_s] or next
+            definition = abstract.class.attributes[rule.to]
+            value = abstract.public_send(rule.to)
+            if definition&.collection?
+              value = Array(value)[counts[rule]]
+              counts[rule] += 1
+            else
+              next if counts[rule].positive?
+
+              counts[rule] += 1
+            end
+            value
+          end
         end
 
         # ---- clauses, annexes, sections ------------------------------------

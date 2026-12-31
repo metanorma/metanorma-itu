@@ -1,11 +1,11 @@
-require "isodoc"
+require "metanorma/output"
 require "fileutils"
 
 module Metanorma
   module Itu
     # A {Converter} implementation that generates PDF HTML output, and a
     # document schema encapsulation of the document for validation
-    class PdfConvert < IsoDoc::XslfoPdfConvert
+    class PdfConvert < ::Metanorma::Output::XslfoConvert
       def presentation_xml_converter
         Presentation::XMLConvert.new(language: @lang, script: @script)
       end

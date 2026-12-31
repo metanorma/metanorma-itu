@@ -53,8 +53,10 @@ module IsoDoc
           Metanorma::Document::Components::BibData::BibliographicItem =>
             ReferenceRenderer,
           # A references section's entries are metanorma-document
-          # ReferenceItem models.
+          # ReferenceItem models; parsing a bibitem yields the
+          # ReferenceItemData object the wrapper class models.
           Metanorma::Document::ReferenceItem => ReferenceRenderer,
+          Metanorma::Document::ReferenceItemData => ReferenceRenderer,
         }.freeze
 
         def initialize(**)

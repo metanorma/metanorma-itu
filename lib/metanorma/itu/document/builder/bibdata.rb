@@ -54,9 +54,9 @@ module Metanorma
           }.freeze
 
           # The Relaton series vocabulary: the ITU main, secondary and
-          # tertiary series map onto its main and alt series.
-          SERIES_TYPES = { "series" => "main", "series1" => "alt",
-                           "series2" => "alt" }.freeze
+          # tertiary series.
+          SERIES_TYPES = { "series" => "main", "series1" => "secondary",
+                           "series2" => "tertiary" }.freeze
 
           # The study period the editorial groups work under: the
           # `group-year-start` / `group-year-end` attributes, defaulting to
@@ -169,11 +169,14 @@ module Metanorma
               default = lang == language
               text = default ? attr("title") : nil
               text = attr("title-#{lang}") if blank?(text)
-              list << title_model(text, lang, "main") unless blank?(text)
+              has_main = !blank?(text)
+              list << title_model(text, lang, "main") if has_main
 
               annex = attr("annextitle-#{lang}")
               annex = attr("annextitle") if default && blank?(annex)
-              list << title_model(annex, lang, "annex") unless blank?(annex)
+              if (default ? has_main : true) && !blank?(annex)
+                list << title_model(annex, lang, "annex")
+              end
             end
             list
           end
@@ -716,7 +719,7 @@ module Metanorma
               text = index.zero? ?
                        Metanorma::Utils.strict_capitalize_first(keyword) :
                        keyword
-              B::Keyword.new(vocab: [B::LocalizedString.new(content: text)])
+              ::Metanorma::Document::Relaton::Keyword.new(content: text)
             end
           end
 

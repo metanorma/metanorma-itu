@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 
 module IsoDoc
   module Itu
@@ -9,7 +9,7 @@ module IsoDoc
       # Every definition list (abbreviations, keys of formulas and figures)
       # is a table of two columns without borders, as in the legacy output.
       class DefinitionListRenderer <
-        IsoDoc::Iso::Docx::Renderers::DefinitionListRenderer
+        Metanorma::Iso::Docx::Renderers::DefinitionListRenderer
         # The columns as Presentation XML gives them for every list, which
         # the ISO model does not keep: percentages of the text width.
         COLUMNS = [20, 80].freeze

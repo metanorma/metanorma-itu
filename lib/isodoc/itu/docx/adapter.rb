@@ -2,8 +2,8 @@
 
 # The ISO DOCX code alone: "metanorma-iso" would also load ISO's
 # processor and its IsoDoc::WordConvert subclass, gone upstream.
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 require "moxml"
 require "fileutils"
 require "tmpdir"
@@ -39,7 +39,7 @@ module IsoDoc
       # built IEEE's). The styles, lists, page setup, title page and running
       # lines are derived from those assets at conversion time; no binary
       # template is committed.
-      class Adapter < IsoDoc::Iso::Docx::Adapter
+      class Adapter < Metanorma::Iso::Docx::Adapter
         STYLE_MAPPING = File.join(__dir__, "style_mapping.yml")
         # Preface sections the ISO preface model does not keep.
         UNMODELLED_PREFACE = %w[acknowledgements executivesummary].freeze
@@ -179,7 +179,7 @@ module IsoDoc
         def visit_root(model, doc)
           @model = model
           @context.in_amendment =
-            IsoDoc::Iso::Docx::AmendmentDoctype.amendment?(model)
+            Metanorma::Iso::Docx::AmendmentDoctype.amendment?(model)
           model.annotation_container and
             @comment_renderer.render(model.annotation_container, doc)
           @section_manager.template_references = @template_references || {}

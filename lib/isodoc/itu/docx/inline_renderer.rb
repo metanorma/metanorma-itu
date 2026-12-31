@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 require_relative "footnote_renderer"
 
 module IsoDoc
@@ -31,7 +31,7 @@ module IsoDoc
       end
 
       class SmallCapRenderer <
-        IsoDoc::Iso::Docx::InlineRenderers::SmallCapRenderer
+        Metanorma::Iso::Docx::InlineRenderers::SmallCapRenderer
         include RichRunFormat
 
         private
@@ -41,7 +41,7 @@ module IsoDoc
       end
 
       class StrikethroughRenderer <
-        IsoDoc::Iso::Docx::InlineRenderers::StrikethroughRenderer
+        Metanorma::Iso::Docx::InlineRenderers::StrikethroughRenderer
         include RichRunFormat
 
         private
@@ -51,7 +51,7 @@ module IsoDoc
       end
 
       class UnderlineRenderer <
-        IsoDoc::Iso::Docx::InlineRenderers::UnderlineRenderer
+        Metanorma::Iso::Docx::InlineRenderers::UnderlineRenderer
         include RichRunFormat
 
         private
@@ -62,7 +62,7 @@ module IsoDoc
 
       # An inline picture in the size the legacy Word output gave it.
       class InlineImageRenderer <
-        IsoDoc::Iso::Docx::InlineRenderers::ImageRenderer
+        Metanorma::Iso::Docx::InlineRenderers::ImageRenderer
         def render(element, para)
           path = element.source && resolve_path(element.source)
           return super unless path
@@ -77,7 +77,7 @@ module IsoDoc
         end
       end
 
-      class InlineRenderer < IsoDoc::Iso::Docx::InlineRenderer
+      class InlineRenderer < Metanorma::Iso::Docx::InlineRenderer
         TEXT = Metanorma::Document::Components::TextElements
         RENDERERS = {
           TEXT::SmallCapsElement => SmallCapRenderer,

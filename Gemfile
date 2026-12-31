@@ -11,6 +11,10 @@ gem "kaleidl", "~> 0.1"
 gem "metanorma", github: "metanorma/metanorma", branch: "feat/mxg-stack"
 gem "metanorma-iso", github: "metanorma/metanorma-iso",
     branch: "feat/mxg-stack"
+# The released 0.7.x plugin resolves its legacy LutaML 0.8 line
+# (lutaml-model 0.8), which shadows this stack's lutaml 0.12.
+gem "metanorma-plugin-lutaml", github: "metanorma/metanorma-plugin-lutaml",
+                               branch: "main"
 gem "openssl"
 gem "rake", "~> 13.0"
 gem "rspec", "~> 3.6"

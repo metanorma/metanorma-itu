@@ -8,7 +8,7 @@ module IsoDoc
       # Column widths that leave room for the longest word of each column,
       # where the table is wide enough: the ISO widths go by the length of
       # the text alone, and break a short heading ("Published") in the word.
-      class ColumnWidths < IsoDoc::Iso::Docx::Renderers::TableColumnWidths
+      class ColumnWidths < Metanorma::Iso::Docx::Renderers::TableColumnWidths
         # Twips: a generous average for 10 pt bold, and the cell's margins.
         CHARACTER = 115
         MARGINS = 240
@@ -77,7 +77,7 @@ module IsoDoc
 
       # Header rows in bold, repeated on each page; cells aligned as
       # Presentation XML aligns them, and not justified as body text is.
-      class TableRenderer < IsoDoc::Iso::Docx::Renderers::TableRenderer
+      class TableRenderer < Metanorma::Iso::Docx::Renderers::TableRenderer
         include UncaptionedAnchor
 
         CELL_HANDLERS = {

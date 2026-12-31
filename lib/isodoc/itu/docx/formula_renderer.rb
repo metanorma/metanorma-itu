@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 
 module IsoDoc
   module Itu
@@ -10,7 +10,7 @@ module IsoDoc
       # style and its number at the right one, after a tab each. Word sets
       # a display equation (m:oMathPara) that shares its paragraph with
       # other text as an inline one, so the equation is written as such.
-      class FormulaRenderer < IsoDoc::Iso::Docx::FormulaRenderer
+      class FormulaRenderer < Metanorma::Iso::Docx::FormulaRenderer
         # The style's stops: left, centre (the equation), right.
         TABS_BEFORE = 2
 

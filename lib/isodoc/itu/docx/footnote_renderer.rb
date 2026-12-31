@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 require "delegate"
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 
 module IsoDoc
   module Itu
@@ -11,7 +11,7 @@ module IsoDoc
       # NOTEREF field, as in the legacy output. Word numbers every
       # w:footnoteReference anew, one that repeats an id included.
       class FootnoteRenderer <
-        IsoDoc::Iso::Docx::InlineRenderers::FootnoteRenderer
+        Metanorma::Iso::Docx::InlineRenderers::FootnoteRenderer
         W = Uniword::Wordprocessingml
 
         # The paragraph; bookmarks the footnote references added to it.

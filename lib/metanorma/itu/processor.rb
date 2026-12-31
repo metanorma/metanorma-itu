@@ -10,7 +10,7 @@ module Metanorma
       def initialize
         @short = :itu
         @input_format = :asciidoc
-        @asciidoctor_backend = :itu
+        @converter_backend = :itu
       end
 
       def output_formats

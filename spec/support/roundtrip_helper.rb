@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
 
 module RoundtripHelper
   FIXTURES_DIR = File.expand_path("../fixtures", __dir__)
@@ -32,17 +32,19 @@ module RoundtripHelper
     end
   end
 
-  # Parse XML with Nokogiri, strip namespaces for consistent CSS selectors.
+  # Parse XML with Moxml, strip namespaces for consistent CSS selectors.
   def self.parse_xml(xml_string)
-    doc = Nokogiri::XML(xml_string, &:noblanks)
+    doc = Moxml.parse(xml_string)
     doc.remove_namespaces!
     doc
   end
 
-  # Check for ERROR-level parse errors.
+  # Whether the XML fails to parse.
   def self.xml_has_errors?(xml_string)
-    doc = Nokogiri::XML(xml_string)
-    doc.errors.any? { |e| e.type == Nokogiri::XML::SyntaxError::ERROR }
+    Moxml.parse(xml_string)
+    false
+  rescue Moxml::ParseError
+    true
   end
 
   # Compute the read/parse/serialize/re-parse cycle ONCE per fixture for

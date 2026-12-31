@@ -26,6 +26,9 @@ gem "timecop", "~> 0.9"
 gem "webmock"
 
 group :development, :test do
+  # Spec-only: the spec suite reads XML and HTML with Nokogiri; lib/ runs
+  # on Moxml.
+  gem "nokogiri"
   gem "rubocop-rake"
   gem "rubocop-rspec"
 end

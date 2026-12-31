@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "nokogiri"
-
 # Shared examples for XML round-trip specs.
 # Use in spec files via:
 #   it_behaves_like "xml round-trip", flavor_dir: "ogc", doc_class: nil

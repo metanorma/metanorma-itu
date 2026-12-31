@@ -1,7 +1,7 @@
 require "spec_helper"
 require "fileutils"
 
-RSpec.describe IsoDoc::Itu do
+RSpec.describe Metanorma::Itu do
   it "processes IsoXML bibliographies (1)" do
     input = <<~INPUT
           <iso-standard xmlns="http://riboseinc.com/isoxml">
@@ -443,7 +443,7 @@ RSpec.describe IsoDoc::Itu do
     OUTPUT
 
     FileUtils.rm_f "test.html"
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -673,7 +673,7 @@ RSpec.describe IsoDoc::Itu do
       </itu-standard>
     OUTPUT
 
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -717,7 +717,7 @@ RSpec.describe IsoDoc::Itu do
       </p>
     PRESXML
     expect(strip_guid(Nokogiri::XML(
-      IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+      Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true),
     ).at("//xmlns:p[@id = 'A']").to_xml))
       .to be_xml_equivalent_to presxml
@@ -760,7 +760,7 @@ RSpec.describe IsoDoc::Itu do
        </bibitem>
     PRESXML
     expect(strip_guid(Nokogiri::XML(
-      IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+      Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true),
     ).at("//xmlns:bibitem").to_xml))
       .to be_xml_equivalent_to presxml

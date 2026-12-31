@@ -324,7 +324,7 @@ RSpec.describe Metanorma::Itu do
        </metanorma>
     OUTPUT
 
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", itudoc("fr"), true)
     expect(strip_guid(pres_output
@@ -653,7 +653,7 @@ RSpec.describe Metanorma::Itu do
        </metanorma>
     OUTPUT
 
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", itudoc("zh"), true)
     expect(strip_guid(pres_output
@@ -721,7 +721,7 @@ RSpec.describe Metanorma::Itu do
          </clause>
        </preface>
     OUTPUT
-    xml = Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    xml = Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
     xml = xml.at("//xmlns:preface").to_xml
     expect(strip_guid(xml))

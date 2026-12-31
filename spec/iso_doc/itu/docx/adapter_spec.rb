@@ -1,11 +1,11 @@
 require "spec_helper"
 require "open3"
 require "zip"
-require "isodoc/itu/docx/adapter"
+require "metanorma/itu/docx/adapter"
 
 # ITU DOCX output (metanorma/metanorma#1930): the ISO adapter, laid out and
 # styled from the legacy ITU Word assets in lib/isodoc/itu/html.
-RSpec.describe IsoDoc::Itu::Docx::Adapter do
+RSpec.describe Metanorma::Itu::Docx::Adapter do
   def ns
     { "w" => "http://schemas.openxmlformats.org/wordprocessingml/2006/main" }
   end
@@ -56,7 +56,7 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
 
   def presentation_xml(doctype, extra)
     semantic = processor.input_to_isodoc(adoc(doctype, extra), nil)
-    IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", semantic, true)
   end
 
@@ -370,8 +370,8 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do
                  presentation_xml("recommendation", ""))
       out, = without_word_convert(<<~RUBY)
         require "metanorma-itu"
-        require "isodoc/itu/docx/adapter"
-        IsoDoc::Itu::Docx::Adapter.new
+        require "metanorma/itu/docx/adapter"
+        Metanorma::Itu::Docx::Adapter.new
           .convert("test.presentation.xml", "test.docx")
         puts "word_convert=\#{!!defined?(IsoDoc::WordConvert)}"
         puts "package=\#{File.binread("test.docx", 2)}"

@@ -779,7 +779,7 @@ RSpec.describe Metanorma::Itu do
           </annex>
        </metanorma>
     OUTPUT
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -910,7 +910,7 @@ RSpec.describe Metanorma::Itu do
           </sections>
        </metanorma>
     OUTPUT
-     pres_output = IsoDoc::Itu::PresentationXMLConvert
+     pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -977,7 +977,7 @@ RSpec.describe Metanorma::Itu do
          </clause>
        </preface>
     OUTPUT
-    xml = Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    xml = Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
     xml = xml.at("//xmlns:preface").to_xml
     expect(strip_guid(xml))
@@ -1043,7 +1043,7 @@ RSpec.describe Metanorma::Itu do
          </clause>
        </preface>
     OUTPUT
-    xml = Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    xml = Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
     xml = xml.at("//xmlns:preface").to_xml
     expect(strip_guid(xml))
@@ -1530,7 +1530,7 @@ RSpec.describe Metanorma::Itu do
        </metanorma>
     OUTPUT
 
-    xml = Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    xml = Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
     xml = xml.xpath("//xmlns:preface | //xmlns:sections | //xmlns:annex").to_xml
     expect(strip_guid("<metanorma>#{xml}</metanorma>"))
@@ -1628,7 +1628,7 @@ RSpec.describe Metanorma::Itu do
          </abstract>
        </preface>
     OUTPUT
-    xml = Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    xml = Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input
       .sub("<language>en</language>", "<language>fr</language>"), true))
     xml = xml.at("//xmlns:preface").to_xml

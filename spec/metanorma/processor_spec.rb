@@ -1,6 +1,6 @@
 require "spec_helper"
 require "metanorma-core"
-require "isodoc/itu/docx/adapter"
+require "metanorma/itu/docx/adapter"
 
 # RSpec.describe Asciidoctor::Csand do
 RSpec.describe Metanorma::Itu::Processor do
@@ -17,10 +17,10 @@ RSpec.describe Metanorma::Itu::Processor do
   end
 
   context "when routing Word output" do
-    let(:adapter) { instance_double(IsoDoc::Itu::Docx::Adapter, convert: nil) }
+    let(:adapter) { instance_double(Metanorma::Itu::Docx::Adapter, convert: nil) }
 
     before do
-      allow(IsoDoc::Itu::Docx::Adapter).to receive(:new).and_return(adapter)
+      allow(Metanorma::Itu::Docx::Adapter).to receive(:new).and_return(adapter)
     end
 
     it "routes :docx to the ITU DOCX adapter" do
@@ -43,8 +43,8 @@ RSpec.describe Metanorma::Itu::Processor do
     let(:running) { [] }
 
     before do
-      adapter = instance_double(IsoDoc::Itu::Docx::Adapter)
-      allow(IsoDoc::Itu::Docx::Adapter).to receive(:new).and_return(adapter)
+      adapter = instance_double(Metanorma::Itu::Docx::Adapter)
+      allow(Metanorma::Itu::Docx::Adapter).to receive(:new).and_return(adapter)
       allow(adapter).to receive(:convert) do
         running << :start
         sleep 0.05
@@ -88,7 +88,7 @@ RSpec.describe Metanorma::Itu::Processor do
   end
 
   it "has no legacy Word converter" do
-    expect(defined?(IsoDoc::Itu::WordConvert)).to be_nil
+    expect(defined?(Metanorma::Itu::Presentation::WordConvert)).to be_nil
   end
 
   it "feeds :doc, :docx and the other formats from the presentation XML" do
@@ -115,7 +115,7 @@ RSpec.describe Metanorma::Itu::Processor do
         Def.
       INPUT
       semantic = processor.input_to_isodoc(input, nil)
-      presxml = IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+      presxml = Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
         .convert("test", semantic, true)
       File.write("test.presentation.xml", presxml)
       processor.output(nil, "test.presentation.xml", "test.docx", :docx)

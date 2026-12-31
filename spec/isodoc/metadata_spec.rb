@@ -31,7 +31,7 @@ RSpec.describe Metanorma::Itu do
         </bibdata>
       </itu-standard>
     OUTPUT
-    expect(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, ""))
       .to be_xml_equivalent_to(output).with_profile(:spec_friendly)
@@ -61,7 +61,7 @@ RSpec.describe Metanorma::Itu do
         </bibdata>
       </itu-standard>
     OUTPUT
-    expect(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, ""))
       .to be_xml_equivalent_to(output).with_profile(:spec_friendly)
@@ -93,7 +93,7 @@ RSpec.describe Metanorma::Itu do
         </bibdata>
       </itu-standard>
     OUTPUT
-    expect(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, ""))
       .to be_xml_equivalent_to(output).with_profile(:spec_friendly)

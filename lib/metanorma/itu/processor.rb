@@ -54,10 +54,10 @@ module Metanorma
           # .docx file, never a .doc one.
           output_docx(isodoc_node, inname, outname)
         when :pdf
-          IsoDoc::Itu::PdfConvert.new(options).convert(inname, isodoc_node,
+          Metanorma::Itu::PdfConvert.new(options).convert(inname, isodoc_node,
                                                        nil, outname)
         when :presentation
-          IsoDoc::Itu::PresentationXMLConvert.new(options).convert(
+          Metanorma::Itu::Presentation::XMLConvert.new(options).convert(
             inname, isodoc_node, nil, outname
           )
         else
@@ -81,11 +81,11 @@ module Metanorma
       # ITU's DOCX format (metanorma/metanorma#1930), from the presentation
       # XML.
       def output_docx(isodoc_node, inname, outname)
-        require "isodoc/itu/docx/adapter"
+        require "metanorma/itu/docx/adapter"
         xml = isodoc_node || File.read(inname, encoding: "utf-8")
         xml = xml.to_xml if xml.respond_to?(:to_xml)
         DOCX_LOCK.synchronize do
-          IsoDoc::Itu::Docx::Adapter.new.convert(xml, docx_name(outname))
+          Metanorma::Itu::Docx::Adapter.new.convert(xml, docx_name(outname))
         end
       end
 

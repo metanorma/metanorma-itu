@@ -1,5 +1,5 @@
 require "zip"
-require "isodoc/itu/docx/adapter"
+require "metanorma/itu/docx/adapter"
 
 # Builds DOCX files from AsciiDoc for the specs of the ITU DOCX output, each
 # distinct one once.
@@ -11,7 +11,7 @@ module ItuDocxHelper
             "wordprocessingDrawing",
   }.freeze
   PICTURE = File.expand_path(
-    "../../lib/isodoc/itu/html/" \
+    "../../lib/metanorma/itu/presentation/html/" \
     "International_Telecommunication_Union_Logo.png", __dir__
   )
   BREAKS = { "tab" => "\t", "br" => "\n" }.freeze
@@ -54,7 +54,7 @@ module ItuDocxHelper
   private
 
   def convert(presxml)
-    IsoDoc::Itu::Docx::Adapter.new.convert(presxml, "helper.docx")
+    Metanorma::Itu::Docx::Adapter.new.convert(presxml, "helper.docx")
     Zip::File.open("helper.docx") do |zip|
       zip.glob("word/*.xml").to_h do |entry|
         [File.basename(entry.name, ".xml"), Nokogiri::XML(zip.read(entry))]
@@ -78,7 +78,7 @@ module ItuDocxHelper
         #{attributes}
         #{body}
       ADOC
-    IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", semantic, true)
   end
 end

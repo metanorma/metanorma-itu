@@ -176,7 +176,7 @@ RSpec.describe Metanorma::Itu do
            </p>
         </foreword>
     OUTPUT
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
       .at("//xmlns:foreword").to_xml))
       .to be_xml_equivalent_to output
@@ -354,7 +354,7 @@ RSpec.describe Metanorma::Itu do
         </foreword>
     OUTPUT
 
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(Nokogiri::XML(pres_output)
@@ -458,7 +458,7 @@ presxml = <<~OUTPUT
          </p>
       </foreword>
 OUTPUT
-   pres_output = IsoDoc::Itu::PresentationXMLConvert
+   pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(Nokogiri::XML(pres_output)
@@ -520,7 +520,7 @@ OUTPUT
            </p>
         </foreword>
     OUTPUT
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
       .at("//xmlns:foreword").to_xml))
       .to be_xml_equivalent_to output
@@ -669,7 +669,7 @@ OUTPUT
            </annex>
         </itu-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Itu::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
@@ -801,7 +801,7 @@ OUTPUT
            </p>
         </foreword>
     OUTPUT
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert
+    expect(strip_guid(Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert
       .new({ hierarchicalassets: true })
       .convert("test", input, true))
       .at("//xmlns:foreword").to_xml))
@@ -910,7 +910,7 @@ OUTPUT
            </p>
         </foreword>
     OUTPUT
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
       .at("//xmlns:foreword").to_xml))
       .to be_xml_equivalent_to output
@@ -1140,7 +1140,7 @@ OUTPUT
            </p>
         </foreword>
     OUTPUT
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
       .at("//xmlns:foreword").to_xml))
       .to be_xml_equivalent_to output
@@ -1466,7 +1466,7 @@ OUTPUT
         </itu-standard>
     OUTPUT
 
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -1693,7 +1693,7 @@ OUTPUT
            </p>
         </foreword>
     OUTPUT
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
       .at("//xmlns:foreword").to_xml))
       .to be_xml_equivalent_to output
@@ -1810,7 +1810,7 @@ OUTPUT
            </p>
         </foreword>
     OUTPUT
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
       .at("//xmlns:foreword").to_xml))
       .to be_xml_equivalent_to output

@@ -26,7 +26,7 @@ end
 # typed-terms titles, extension section names) layers over the core packs
 # for the document builder's label lookups.
 Metanorma::Document::Builder::Labels.register_pack_dir(
-  File.expand_path("../../isodoc/itu", __dir__),
+  File.expand_path("i18n", __dir__),
 )
 
 # Backwards-compat alias so external consumers that reference

@@ -3,7 +3,7 @@ require_relative "../../../support/itu_docx_helper"
 
 # The blocks of the body of ITU DOCX output, as in ITU's published Word
 # files (metanorma/metanorma#1930).
-RSpec.describe IsoDoc::Itu::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Itu::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
   include ItuDocxHelper
 
   let(:ns) { ItuDocxHelper::NS }
@@ -68,7 +68,7 @@ RSpec.describe IsoDoc::Itu::Docx::Adapter do # rubocop:disable RSpec/SpecFilePat
   def labels(type, size)
     item = "<li><fmt-name><semx element=\"autonum\" source=\"a\"/>" \
            "<span>)</span></fmt-name></li>"
-    xml = IsoDoc::Itu::Docx::ListLabels
+    xml = Metanorma::Itu::Docx::ListLabels
       .fill("<ol type=\"#{type}\">#{item * size}</ol>")
     Nokogiri::XML(xml).xpath("//fmt-name").map(&:text)
   end

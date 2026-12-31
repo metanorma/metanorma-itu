@@ -3,7 +3,7 @@ require_relative "../../../support/itu_docx_helper"
 
 # The pages before the body of ITU DOCX output, and what repeats on each
 # page, as in ITU's published Word files (metanorma/metanorma#1930).
-RSpec.describe IsoDoc::Itu::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe Metanorma::Itu::Docx::Adapter do # rubocop:disable RSpec/SpecFilePathFormat
   include ItuDocxHelper
 
   let(:ns) { ItuDocxHelper::NS }

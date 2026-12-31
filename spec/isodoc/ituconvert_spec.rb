@@ -33,7 +33,7 @@ RSpec.describe Metanorma::Itu do
         </bibdata>
       </itu-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Itu::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
@@ -70,7 +70,7 @@ RSpec.describe Metanorma::Itu do
         </bibdata>
       </itu-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Itu::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
@@ -227,7 +227,7 @@ RSpec.describe Metanorma::Itu do
          </fmt-footnote-container>
       </itu-standard>
     OUTPUT
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -293,7 +293,7 @@ RSpec.describe Metanorma::Itu do
           </sections>
       </itu-standard>
     OUTPUT
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output

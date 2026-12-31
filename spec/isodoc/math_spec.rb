@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Itu do
+RSpec.describe Metanorma::Itu do
   # mathml1 feeds the flavor's number symbols into isodoc's Plurimath
   # formatter through the plurimath 0.12 symbols= writer; the legacy
   # localizer_symbols= name raises NoMethodError on 0.12 (plurimath#640).
@@ -23,7 +23,7 @@ RSpec.describe IsoDoc::Itu do
       </itu-standard>
     INPUT
 
-    presxml = IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    presxml = Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)
     fmt_stems = Nokogiri::XML(presxml)
       .xpath("//*[local-name() = 'fmt-stem']//*[local-name() = 'semx']")

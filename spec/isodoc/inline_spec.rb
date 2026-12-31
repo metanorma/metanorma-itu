@@ -302,7 +302,7 @@ RSpec.describe Metanorma::Itu do
           </fmt-footnote-container>
        </itu-standard>
     PRESXML
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -401,7 +401,7 @@ RSpec.describe Metanorma::Itu do
          </semx>
       </p>
     OUTPUT
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Itu::PresentationXMLConvert
+    expect(strip_guid(Nokogiri::XML(Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true))
       .at("//xmlns:p[@id = 'A']").to_xml))
@@ -505,7 +505,7 @@ RSpec.describe Metanorma::Itu do
           </bibliography>
       </iso-standard>
     OUTPUT
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -690,7 +690,7 @@ RSpec.describe Metanorma::Itu do
           </bibliography>
       </iso-standard>
     OUTPUT
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -899,7 +899,7 @@ RSpec.describe Metanorma::Itu do
          </preface>
       </iso-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Itu::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true))
       .sub(%r{<localized-strings>.*</localized-strings>}m, ""))

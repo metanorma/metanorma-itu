@@ -323,7 +323,7 @@ RSpec.describe Metanorma::Itu do
           </bibliography>
        </metanorma>
     OUTPUT
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", itudoc("en"), true)
     expect(strip_guid(pres_output
@@ -518,7 +518,7 @@ RSpec.describe Metanorma::Itu do
            </annex>
         </metanorma>
     OUTPUT
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -586,7 +586,7 @@ RSpec.describe Metanorma::Itu do
            </sections>
         </metanorma>
     OUTPUT
-    expect(strip_guid(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml
@@ -765,7 +765,7 @@ RSpec.describe Metanorma::Itu do
            </sections>
         </metanorma>
     OUTPUT
-    expect(strip_guid(IsoDoc::Itu::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Metanorma::Itu::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to presxml

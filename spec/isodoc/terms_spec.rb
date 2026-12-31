@@ -209,7 +209,7 @@ RSpec.describe Metanorma::Itu do
        </itu-standard>
     INPUT
 
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -327,7 +327,7 @@ RSpec.describe Metanorma::Itu do
           </sections>
        </itu-standard>
     INPUT
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -553,7 +553,7 @@ RSpec.describe Metanorma::Itu do
        </bibliography>
        </itu-standard>
     INPUT
-    pres_output = IsoDoc::Itu::PresentationXMLConvert
+    pres_output = Metanorma::Itu::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(strip_guid(pres_output

@@ -1,6 +1,6 @@
 require "metanorma/itu"
 require "asciidoctor"
-require "isodoc/itu"
+require "metanorma/itu/presentation"
 require "metanorma-core"
 
 if defined? Metanorma::Registry

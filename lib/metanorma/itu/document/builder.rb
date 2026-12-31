@@ -7,11 +7,9 @@ module Metanorma
   module Itu
     module Document
       # The bibliographic abstract the ITU make_abstract copies preserves the
-      # abstract's page break, which Relaton's block allowlist omits.
-      class AbstractWithPagebreak < ::Relaton::Bib::Abstract
-        def sanitizer_allowed
-          super + ["pagebreak"]
-        end
+      # abstract's page break and display text, which Relaton's block
+      # allowlist omits.
+      class AbstractWithPagebreak < ::Metanorma::Document::Relaton::Abstract
       end
 
       # The ITU document builder over the Standoc document vocabulary: the

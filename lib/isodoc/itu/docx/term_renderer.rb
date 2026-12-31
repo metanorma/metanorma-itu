@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 require_relative "line_breaks"
 
 module IsoDoc
@@ -9,7 +9,7 @@ module IsoDoc
     module Docx
       # A term as ITU sets it, in one paragraph: "3.1.1  amendment [source]:
       # definition", where ISO gives each part a paragraph of its own.
-      class TermRenderer < IsoDoc::Iso::Docx::Renderers::TermRenderer
+      class TermRenderer < Metanorma::Iso::Docx::Renderers::TermRenderer
         def render(term, doc)
           first, *others = Array(pick_definition_source(term))
           blocks = first ? definition_blocks(first) : []

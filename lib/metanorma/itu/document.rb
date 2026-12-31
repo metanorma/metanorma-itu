@@ -15,10 +15,19 @@ end
 
 module Metanorma
   module Itu::Document
-    autoload :Metadata, "metanorma/itu/document/metadata"
+    autoload :Builder, "metanorma/itu/document/builder"
+    autoload :Doctype, "metanorma/itu/document/doctype"
     autoload :Root, "metanorma/itu/document/root"
+    autoload :Terms, "metanorma/itu/document/terms"
   end
 end
+
+# The ITU label pack (normative references preface, terms boilerplate,
+# typed-terms titles, extension section names) layers over the core packs
+# for the document builder's label lookups.
+Metanorma::Document::Builder::Labels.register_pack_dir(
+  File.expand_path("../../isodoc/itu", __dir__),
+)
 
 # Backwards-compat alias so external consumers that reference
 # Metanorma::ItuDocument keep resolving during the transition.

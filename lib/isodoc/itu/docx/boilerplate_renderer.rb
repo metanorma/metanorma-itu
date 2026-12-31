@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 
 module IsoDoc
   module Itu
     module Docx
       # The boilerplate statements, each where the intro page has its box:
       # their titles and the copyright line centred, with room between them.
-      class BoilerplateRenderer < IsoDoc::Iso::Docx::BoilerplateRenderer
+      class BoilerplateRenderer < Metanorma::Iso::Docx::BoilerplateRenderer
         # Empty paragraphs between two statements, as in the legacy output.
         GAP = 3
 

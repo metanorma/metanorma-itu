@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 
 module IsoDoc
   module Itu
@@ -9,7 +9,7 @@ module IsoDoc
       # A resolution's annex has its label, "APPENDIX I (to RESOLUTION 1)",
       # in a paragraph of its own ahead of the title. The ISO renderer
       # writes a title before everything else.
-      class AnnexRenderer < IsoDoc::Iso::Docx::Renderers::AnnexRenderer
+      class AnnexRenderer < Metanorma::Iso::Docx::Renderers::AnnexRenderer
         LABEL_CLASS = "supertitle"
         PARAGRAPH = Metanorma::Document::Components::Paragraphs::ParagraphBlock
 
@@ -33,7 +33,7 @@ module IsoDoc
           return super if untitled?(section)
 
           written = labels(section)
-          IsoDoc::Iso::Docx::Renderers::Walker.new(lambda do |node, target|
+          Metanorma::Iso::Docx::Renderers::Walker.new(lambda do |node, target|
             written.any? { |label| label.equal?(node) } or
               @walker.dispatch(node, target)
           end).walk(section, doc)

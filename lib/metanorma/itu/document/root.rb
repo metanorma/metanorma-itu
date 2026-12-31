@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
+require "relaton/itu"
 require "metanorma/standoc"
 module Metanorma
   module Itu::Document
     class Root < Lutaml::Model::Serializable
       include Metanorma::Standoc::Document::RootAttributes
 
-      attribute :bibdata, Metadata::ItuBibliographicItem
+      attribute :bibdata, ::Relaton::Itu::Bibdata
       attribute :preface,
                 Metanorma::Standoc::Document::Sections::Preface
       attribute :sections,

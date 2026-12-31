@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 
 module IsoDoc
   module Itu
@@ -23,7 +23,7 @@ module IsoDoc
 
       # A picture in the size the legacy Word output gave it, centred, and
       # on one page with the caption that follows.
-      class ImageRenderer < IsoDoc::Iso::Docx::Renderers::ImageRenderer
+      class ImageRenderer < Metanorma::Iso::Docx::Renderers::ImageRenderer
         private
 
         def resolved_image_dimensions(path, width, height)
@@ -45,7 +45,7 @@ module IsoDoc
       # A note in a table cell, bookmarked by its id on its first
       # paragraph; the ISO cell handler writes the note without its id.
       class CellNoteHandler <
-        IsoDoc::Iso::Docx::Renderers::TableCellElement::NoteHandler
+        Metanorma::Iso::Docx::Renderers::TableCellElement::NoteHandler
         def render(element, target)
           @unanchored = element
           super
@@ -70,7 +70,7 @@ module IsoDoc
 
         def anchor(para)
           @unanchored or return
-          IsoDoc::Iso::Docx::Renderers::Anchoring
+          Metanorma::Iso::Docx::Renderers::Anchoring
             .anchor(@inline_renderer.context, @unanchored, para)
           @unanchored = nil
         end
@@ -82,7 +82,7 @@ module IsoDoc
               Metanorma::Document::Components::AncillaryBlocks::FigureBlock,
               FigureRenderer.in_cell(
                 resolver: @resolver, inline_renderer: @inline_renderer,
-                walker: IsoDoc::Iso::Docx::Renderers::Walker
+                walker: Metanorma::Iso::Docx::Renderers::Walker
                   .new(method(:dispatch_block))
               ),
             )
@@ -99,19 +99,19 @@ module IsoDoc
 
       # A figure in a table cell, drawn as ITU draws one in the body.
       class CellFigureHandler <
-        IsoDoc::Iso::Docx::Renderers::TableCellElement::FigureHandler
+        Metanorma::Iso::Docx::Renderers::TableCellElement::FigureHandler
         private
 
         def renderer
           @renderer ||= FigureRenderer.in_cell(
             resolver: @resolver, inline_renderer: @inline_renderer,
-            walker: IsoDoc::Iso::Docx::Renderers::Walker.new(@dispatcher)
+            walker: Metanorma::Iso::Docx::Renderers::Walker.new(@dispatcher)
           )
         end
       end
 
       # "NOTE - " with a space after it, not ISO's tab.
-      class NoteRenderer < IsoDoc::Iso::Docx::Renderers::NoteRenderer
+      class NoteRenderer < Metanorma::Iso::Docx::Renderers::NoteRenderer
         private
 
         def append_label(para, text, inline: false, spaced: false)
@@ -121,7 +121,7 @@ module IsoDoc
       end
 
       # The title of an example is a line of its own.
-      class ExampleRenderer < IsoDoc::Iso::Docx::Renderers::ExampleRenderer
+      class ExampleRenderer < Metanorma::Iso::Docx::Renderers::ExampleRenderer
         def render(example, doc)
           @context.with_example do
             title(example, doc)
@@ -147,7 +147,7 @@ module IsoDoc
       # image (ITU pseudocode figures), which the ISO renderer skips, and
       # bookmarks a figure note by the id Presentation XML gives it on the
       # fmt-figure copy (the semantic note keeps only its original-id).
-      class FigureRenderer < IsoDoc::Iso::Docx::Renderers::FigureRenderer
+      class FigureRenderer < Metanorma::Iso::Docx::Renderers::FigureRenderer
         include UncaptionedAnchor
 
         BODY_BLOCKS = %i[p ol ul].freeze
@@ -164,7 +164,7 @@ module IsoDoc
         def render(figure, doc)
           return render_parts(figure, doc) { super } if figure_name(figure)
 
-          anchoring = IsoDoc::Iso::Docx::Renderers::Anchoring
+          anchoring = Metanorma::Iso::Docx::Renderers::Anchoring
           first = anchoring.first_paragraph_added(doc) do
             render_parts(figure, doc) { super }
           end

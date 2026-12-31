@@ -15,17 +15,18 @@
   <p class="cover-date">{{ pub_date | escape }}</p>
 {% endif %}
 {% comment %} Cover identity block, laid out like the isodoc titlepage.
-  The flavor passes its bibdata model as `cover`; the model's lutaml-model
-  auto-Drop (plus its `liquid` mappings) serves every fact. The title
-  precedes the identity lines so the cover reads like the native
+  The flavor passes the cover facts read from the Relaton ITU item. The
+  title precedes the identity lines so the cover reads like the native
   "title • docnumber (draft …) edition Date: …" sequence. {% endcomment %}
 {% comment %} ITU: resolution documents carry their own title lines
   (the resolution designation and its place and date), and the document
   number precedes the title as on the native cover. {% endcomment %}
-{% for item in cover.titles.items %}
-  {% if item._type == "resolution" %}<p class="cover-supertitle">{{ item.value | escape }}</p>{% endif %}
-  {% if item._type == "resolution-placedate" %}<p class="cover-subtitle">{{ item.value | escape }}</p>{% endif %}
-{% endfor %}
+{% if cover.resolution_title %}
+  <p class="cover-supertitle">{{ cover.resolution_title | escape }}</p>
+{% endif %}
+{% if cover.resolution_placedate %}
+  <p class="cover-subtitle">{{ cover.resolution_placedate | escape }}</p>
+{% endif %}
 {% if cover.docnumber %}
   <p class="cover-doc-id">{{ cover.docnumber | escape }}</p>
 {% endif %}
@@ -81,7 +82,10 @@
   <p class="cover-ics"><strong>ICS:</strong> {{ cover.ics | escape }}</p>
 {% endif %}
 {% if doctype %}
-  <p class="cover-doctype">{{ doctype | escape }}</p>
+  {% assign doctype_label = "" %}
+  {% assign doctype_words = doctype | replace: "-", " " | split: " " %}
+  {% for w in doctype_words %}{% assign head = w | slice: 0 | upcase %}{% assign tail = w | slice: 1, 1000 %}{% assign cap = head | append: tail %}{% if doctype_label == "" %}{% assign doctype_label = cap %}{% else %}{% assign doctype_label = doctype_label | append: " " | append: cap %}{% endif %}{% endfor %}
+  <p class="cover-doctype">{{ doctype_label | escape }}</p>
 {% endif %}
 {% if cover.ext.subdoctype %}
   <p class="cover-docsubtype">Document subtype: {{ cover.ext.subdoctype | capitalize | escape }}</p>

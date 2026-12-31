@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 require_relative "ooxml"
 require_relative "paragraphs"
 
@@ -11,7 +11,7 @@ module IsoDoc
       # ITU's table of contents: two levels, those of the annexes included,
       # without the preface, the page numbers under a heading of their own.
       # The ISO contents have three levels and the annexes' titles alone.
-      class TocBuilder < IsoDoc::Iso::Docx::TocBuilder
+      class TocBuilder < Metanorma::Iso::Docx::TocBuilder
         LEVELS = 2
         FIELD = ' TOC \o "1-2" \h \z \t "ANNEX,1,Biblio Title,1" '
         # The right edge of the text, where the page numbers end.
@@ -32,7 +32,7 @@ module IsoDoc
           heading = []
           super(model, heading)
           clause = Array(model.preface&.clause).find { |c| toc_clause?(c) }
-          clause and IsoDoc::Iso::Docx::Renderers::Anchoring
+          clause and Metanorma::Iso::Docx::Renderers::Anchoring
             .anchor(@context, clause, heading.first)
           heading.each { |para| doc << para }
           doc << page_label

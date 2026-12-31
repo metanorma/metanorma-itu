@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 
 module IsoDoc
   module Itu
@@ -10,7 +10,7 @@ module IsoDoc
       # numbers and first page of the legacy @page rules, and a title page
       # with no running header or footer. The template already holds the
       # text of the headers and footers.
-      class SectionManager < IsoDoc::Iso::Docx::SectionManager
+      class SectionManager < Metanorma::Iso::Docx::SectionManager
         def initialize(resolver, header_footer_renderer, layout)
           super(resolver, header_footer_renderer)
           @layout = layout

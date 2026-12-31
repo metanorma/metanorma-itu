@@ -81,7 +81,7 @@ RSpec.describe Metanorma::Itu::Processor do
 
     it "is met by the loaded metanorma-iso, which has the ISO DOCX adapter" do
       expect([admits?(Gem.loaded_specs["metanorma-iso"].version.to_s),
-              $LOAD_PATH.resolve_feature_path("isodoc/iso/docx/adapter")
+              $LOAD_PATH.resolve_feature_path("metanorma/iso/docx/adapter")
                 &.first])
         .to eq [true, :rb]
     end

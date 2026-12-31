@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "metanorma/itu/document"
+
 module Metanorma
   module Itu
     module Html
@@ -39,6 +41,30 @@ module Metanorma
           Array(safe_attr(doc.sections, :p)).any? do |p|
             title_paragraph?(p) && safe_attr(p, :displayorder)
           end
+        end
+
+        # The ITU doctype vocabulary (recommendation, resolution,
+        # recommendation-annex, service-publication, …) is not ISO's: a
+        # serialized document may carry the code beside a localized display
+        # name, so read the code through the ITU reader.
+        def extract_doctype(bibdata)
+          Metanorma::Itu::Document::Doctype.code(bibdata)
+        end
+
+        # ITU's cover shows the ITU document number and the resolution title
+        # lines (types "resolution" and "resolution-placedate") the Relaton
+        # ITU item carries.
+        def cover_facts(bibdata)
+          super.merge(
+            "docnumber" => bibdata.docnumber,
+            "resolution_title" => title_of_type(bibdata, "resolution"),
+            "resolution_placedate" =>
+              title_of_type(bibdata, "resolution-placedate"),
+          )
+        end
+
+        def title_of_type(bibdata, type)
+          Array(bibdata&.title).find { |title| title.type == type }&.content
         end
       end
     end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 require_relative "block_renderers"
 
 module IsoDoc
@@ -16,7 +16,7 @@ module IsoDoc
       # contents where the "toc" clause stands. The ISO renderer walks a
       # preface clause's content without its title, and leaves the table of
       # contents to the ISO page flow.
-      class PrefaceRenderer < IsoDoc::Iso::Docx::PrefaceRenderer
+      class PrefaceRenderer < Metanorma::Iso::Docx::PrefaceRenderer
         include UncaptionedAnchor
 
         CHILDREN = %i[abstract foreword introduction clause].freeze

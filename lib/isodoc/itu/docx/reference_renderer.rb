@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "isodoc/iso/docx"
-require "isodoc/iso/docx/adapter"
+require "metanorma/iso/docx"
+require "metanorma/iso/docx/adapter"
 
 module IsoDoc
   module Itu
@@ -9,7 +9,7 @@ module IsoDoc
       # A reference: its tag, then the reference at a tab stop, which stand
       # for the two columns of the legacy Word output.
       class ReferenceRenderer <
-        IsoDoc::Iso::Docx::Renderers::BibliographyRenderer
+        Metanorma::Iso::Docx::Renderers::BibliographyRenderer
         private
 
         def render_formatted_ref(bibitem, para)

@@ -2,7 +2,7 @@ module IsoDoc
   module Itu
     class Metadata < IsoDoc::Metadata
       def monthyr(isodate)
-        IsoDoc::ExtendedDateFormatter.format_iso_date(
+        Metanorma::I18n::ExtendedDateFormatter.format_iso_date(
           isodate,
           lang: @lang,
           year_month: "%m/%Y",
@@ -11,7 +11,7 @@ module IsoDoc
       end
 
       def ddMMMYYYY(isodate)
-        out = IsoDoc::ExtendedDateFormatter.format_iso_date(
+        out = Metanorma::I18n::ExtendedDateFormatter.format_iso_date(
           isodate,
           lang: @lang,
           full: "%d %b %Y",
@@ -48,7 +48,7 @@ module IsoDoc
       private
 
       def localized_month(month)
-        IsoDoc::ExtendedDateFormatter.format(
+        Metanorma::I18n::ExtendedDateFormatter.format(
           "2000-#{month}-01", "%B", lang: @lang
         )
       end

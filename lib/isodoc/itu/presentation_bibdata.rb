@@ -52,7 +52,7 @@ module IsoDoc
       end
 
       def ddMMMyyyy(date)
-        IsoDoc::ExtendedDateFormatter.format_iso_date(
+        Metanorma::I18n::ExtendedDateFormatter.format_iso_date(
           date, lang: @lang, **roman_or_chinese_formats
         )
       end
@@ -72,7 +72,7 @@ module IsoDoc
 
       def ddmmmmyyyy(date)
         @lang == "zh" and return ddMMMyyyy(date)
-        out = IsoDoc::ExtendedDateFormatter.format_iso_date(
+        out = Metanorma::I18n::ExtendedDateFormatter.format_iso_date(
           date,
           lang: @lang,
           year_month: "%B %Y",

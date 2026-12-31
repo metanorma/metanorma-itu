@@ -3,7 +3,6 @@ require "fileutils"
 require_relative "ref"
 require_relative "xref"
 require_relative "terms"
-require_relative "cleanup"
 
 module IsoDoc
   module Itu

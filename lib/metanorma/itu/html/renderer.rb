@@ -7,6 +7,8 @@ module Metanorma
       # standoc section classes, which are registered here alongside
       # it (the harness dispatch is exact-class, OGC-style).
       class Renderer < Metanorma::Iso::Html::Renderer
+        include Cover
+
         register_render "Metanorma::Itu::Document::Root", :render_document
         register_render "Metanorma::Standoc::Document::Sections::Preface",
                         :render_preface

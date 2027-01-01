@@ -3,6 +3,7 @@
 # Self-contained: avoids pulling in the gem's full spec_helper (which
 # may load unrelated code with pre-existing pubid-* dependency issues).
 require "bundler/setup"
+require "nokogiri"
 require "metanorma/itu/document"
 require "metanorma/itu/html"
 require "metanorma/html/generator"
@@ -49,6 +50,104 @@ RSpec.describe "Metanorma::Itu::Html::Renderer" do
     expect(logo["aria-label"]).to eq("ITU logo")
     expect(logo.at_css("svg")).not_to be_nil, "itu-logo.svg was not inlined"
     expect(logo.at_css("svg")["height"]).to eq("48")
+  end
+
+  # The cover carries the lines of the native title page. A line whose
+  # value the document does not state is left out.
+  def cover_of(bibdata, doctype)
+    xml = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="itu">
+        <bibdata type="standard">
+          <title language="en" type="main">Invented widget rules</title>
+          <docidentifier type="ITU" primary="true">ITU-T Z.999</docidentifier>
+          #{bibdata}
+          <ext><doctype language="en">#{doctype}</doctype>
+            <structuredidentifier><bureau>T</bureau><docnumber>Z.999</docnumber></structuredidentifier>
+          </ext>
+        </bibdata>
+        <sections/>
+      </metanorma>
+    XML
+    model = Metanorma::Itu::Document::Root.from_xml(xml)
+    Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+      .at_css(".title-section")
+  end
+
+  def cover_lines(cover)
+    cover.css("p, .cover-title").map { |n| n.text.strip.gsub(/\s+/, " ") }
+  end
+
+  it "draws the native title page lines on the cover" do
+    cover = cover_of(<<~XML, "Recommendation")
+      <docnumber>Z.999</docnumber>
+      <date type="published"><on>2099-01-15</on></date>
+      <status><stage>in-force</stage></status>
+      <series type="main"><title>Z: Invented widgets</title></series>
+      <series type="secondary"><title>Widget wheels</title></series>
+    XML
+
+    expect(cover_lines(cover)).to eq(
+      ["International Telecommunication Union", "ITU-T", "Z.999",
+       "(01/2099)", "Telecommunication Standardization Bureau of ITU",
+       "Series Z: Invented widgets", "Widget wheels",
+       "Invented widget rules", "In Force", "ITU Recommendation"],
+    )
+  end
+
+  it "names the type beside the number and writes a resolution's meeting" do
+    cover = cover_of(<<~XML, "Resolution")
+      <docnumber>7</docnumber>
+      <status><stage>draft</stage></status>
+    XML
+
+    expect(cover_lines(cover)).to eq(
+      ["International Telecommunication Union", "ITU-T", "Resolution 7",
+       "Telecommunication Standardization Bureau of ITU",
+       "Invented widget rules", "Draft", "ITU Resolution"],
+    )
+  end
+
+  it "writes a shared meeting month and year once" do
+    xml = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="itu">
+        <bibdata type="standard">
+          <ext><doctype language="en">resolution</doctype>
+            <meeting-place>Atlantis</meeting-place>
+            <meeting-date><from>2099-10-25</from><to>2099-10-27</to></meeting-date>
+          </ext>
+        </bibdata>
+        <sections/>
+      </metanorma>
+    XML
+    model = Metanorma::Itu::Document::Root.from_xml(xml)
+    page = Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+
+    expect(page.at_css(".title-section").text)
+      .to include("Atlantis, 25–27 October 2099")
+  end
+
+  it "names an annex and an amendment under the title" do
+    xml = <<~XML
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="itu">
+        <bibdata type="standard">
+          <title language="en" type="main">Invented widget rules</title>
+          <title language="en" type="annex">Widget spokes</title>
+          <title language="en" type="amendment">Wider rims</title>
+          <ext><doctype language="en">recommendation-annex</doctype>
+            <structuredidentifier><bureau>T</bureau><docnumber>Z.999</docnumber>
+              <annexid>F2</annexid><amendment language="">1</amendment>
+              <amendment language="en">Amendment 1</amendment>
+            </structuredidentifier>
+          </ext>
+        </bibdata>
+        <sections/>
+      </metanorma>
+    XML
+    model = Metanorma::Itu::Document::Root.from_xml(xml)
+    page = Nokogiri::HTML(Metanorma::Html::Generator.generate(model))
+
+    expect(cover_lines(page.at_css(".title-section")))
+      .to include("Amendment 1: Wider rims", "Annex F2: Widget spokes")
   end
 
   # ITU presentation XML writes its own middle title at the head of

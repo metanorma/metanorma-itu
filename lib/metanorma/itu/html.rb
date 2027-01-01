@@ -9,6 +9,7 @@ module Metanorma
     # registers the ITU root (and the shared standoc sections it uses)
     # so the harness dispatch reaches them.
     module Html
+      autoload :Cover, "#{__dir__}/html/cover"
       autoload :Renderer, "#{__dir__}/html/renderer"
 
       # The flavor's theme directory: theme.yaml under themes/itu/.

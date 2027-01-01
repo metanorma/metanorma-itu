@@ -342,6 +342,25 @@ RSpec.describe Metanorma::Itu::Document::Builder do
       expect(dt.anchor).to eq("symbol-CM")
     end
 
+    it "places a source-only term's source under its preferred designation" do
+      definitions = section("Definitions", [
+        section("Terms defined elsewhere", [
+          section("mean opinion score", [
+            core::ParagraphBlock.new(
+              children: [core::CrossReferenceElement.new(target: "x743")],
+            ),
+          ]),
+        ]),
+      ])
+      root = build(definitions)
+      clause = root.sections.clause.find { |c| c.type == "terms" }
+      term_model = clause.terms.first.terms.first
+
+      expect(term_model.source).to be_nil
+      expect(term_model.preferred.first.sources.first.origin.bibitemid)
+        .to eq("x743")
+    end
+
     it "carries a table in an ITU term definition" do
       table = core::Table.new(
         title: "Arrangement of elements",

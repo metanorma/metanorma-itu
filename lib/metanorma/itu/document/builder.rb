@@ -738,7 +738,17 @@ module Metanorma
           term.preferred = [preferred_designation(name)]
           term.definition = definitions unless definitions.empty?
           term.note = notes unless notes.empty?
-          term.source = sources unless sources.empty?
+          unless sources.empty?
+            # The legacy term_termsource_to_designation cleanup moves a
+            # term's source into the preceding designator when no other
+            # element sits between them (an external term with only its
+            # designation: the source belongs to the preferred designation).
+            if definitions.empty? && notes.empty?
+              term.preferred.first.sources = sources
+            else
+              term.source = sources
+            end
+          end
         end
 
         # The direct blocks of a term entry: the legacy

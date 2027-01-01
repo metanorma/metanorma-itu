@@ -9,6 +9,8 @@ module Metanorma
         attribute :bureau, :string
         attribute :docnumber, :string
         attribute :annexid, :string
+        attribute :amendment, :string, collection: true
+        attribute :corrigendum, :string, collection: true
 
         xml do
           element "structuredidentifier"
@@ -16,6 +18,8 @@ module Metanorma
           map_element "bureau", to: :bureau
           map_element "docnumber", to: :docnumber
           map_element "annexid", to: :annexid
+          map_element "amendment", to: :amendment
+          map_element "corrigendum", to: :corrigendum
         end
       end
     end

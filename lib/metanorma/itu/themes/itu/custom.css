@@ -1,0 +1,103 @@
+/* The ITU cover: one left-aligned column in the order of the native
+   title page. */
+
+.title-section.title-section.itu-cover {
+  display: block;
+  min-height: 0;
+  padding: 3em 6vw 4em;
+  text-align: left;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.itu-cover > * {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48em;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.itu-cover p {
+  margin-top: 0;
+  margin-bottom: 0.25em;
+}
+
+.itu-cover .cover-publishers {
+  display: flex;
+  align-items: flex-start;
+}
+
+.itu-cover .itu-cover-organization {
+  margin-top: 1em;
+  margin-bottom: 1em;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.itu-cover-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1em;
+}
+
+.itu-cover .itu-cover-sector {
+  font-size: 2.6em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.itu-cover-identity {
+  margin-left: auto;
+  text-align: right;
+}
+
+.itu-cover-number {
+  font-size: 1.6em;
+  font-weight: 700;
+}
+
+.itu-cover-resolution,
+.itu-cover-series {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.itu-cover-nowrap {
+  white-space: nowrap;
+}
+
+.itu-cover .itu-cover-bureau {
+  margin-top: 1em;
+}
+
+.itu-cover-titles {
+  margin-top: 2em;
+  margin-bottom: 2em;
+  padding-top: 1.5em;
+  border-top: 2px solid currentColor;
+}
+
+.itu-cover.title-section .cover-title {
+  max-width: none;
+  margin: 0.5em 0;
+}
+
+.itu-cover .cover-stage {
+  margin-top: 0;
+}
+
+.itu-cover .cover-doctype {
+  color: inherit;
+  font-size: 1em;
+}
+
+.itu-cover .cover-stage p {
+  color: inherit;
+  border-color: currentColor;
+}

@@ -1,0 +1,48 @@
+{% comment %}
+The ITU cover, after the native title page. A line whose value the
+document does not state is left out.
+{% endcomment %}
+<section class="title-section itu-cover" aria-label="Cover">
+  {% if publisher_logos.size > 0 %}<div class="cover-publishers">{% for logo in publisher_logos %}{{ logo }}{% endfor %}</div>{% endif %}
+  {% if organization %}<p class="itu-cover-organization">{{ organization | escape }}</p>{% endif %}
+  <div class="itu-cover-head">
+    {% if bureau %}<p class="itu-cover-sector">ITU-{{ bureau | escape }}</p>{% endif %}
+    <div class="itu-cover-identity">
+      {% if collection %}<p>{{ collection | escape }}</p>{% endif %}
+      {% if resolution %}<p class="itu-cover-resolution">{{ resolution | escape }}</p>{% endif %}
+      {% if resolution_place_date %}<p>{{ resolution_place_date | escape }}</p>{% endif %}
+      {% if cover.tc_docnumber.size > 0 %}{% for num in cover.tc_docnumber %}<p class="itu-cover-number">{{ num | escape }}</p>{% endfor %}{% elsif cover.docnumber %}<p class="itu-cover-number">{% if number_type %}{{ number_type | escape }} {% endif %}{{ cover.docnumber | escape }}</p>{% endif %}
+      {% if recommendation_number %}<p>{{ recommendation_number | escape }}</p>{% endif %}
+      {% if amendment != "" %}<p>{{ amendment | escape }}</p>{% endif %}
+      {% if corrigendum != "" %}<p>{{ corrigendum | escape }}</p>{% endif %}
+      {% if cover.edition_display %}<p>{{ cover.edition_display | escape }}</p>{% endif %}
+      {% if temporary_number %}<p>TD number: {{ temporary_number | escape }}</p>{% endif %}
+      {% if provisional_number %}<p>Provisional identifier: {{ provisional_number | escape }}</p>{% endif %}
+      {% if cover.docnumber_undated %}<p>{{ cover.docnumber_undated | escape }}</p>{% endif %}
+      {% if cover.draftinfo %}<p class="itu-cover-nowrap">{{ cover.draftinfo | escape }}</p>{% endif %}
+      {% if cover.revdate %}<p>Date: {{ cover.revdate | escape }}</p>{% endif %}
+      {% if date %}<p class="itu-cover-date">({{ date | escape }})</p>{% endif %}
+    </div>
+  </div>
+  {% if bureau_name %}<p class="itu-cover-bureau">{{ bureau_name | escape }}</p>{% endif %}
+  <div class="itu-cover-titles">
+    {% if series %}<p class="itu-cover-series">Series {{ series | escape }}</p>{% endif %}
+    {% if subseries != "" %}<p>{{ subseries | escape }}</p>{% endif %}
+    {% if meeting %}<p class="itu-cover-series">{{ meeting | escape }}</p>{% endif %}
+    {% if meeting_place_date != "" %}<p>{{ meeting_place_date | escape }}</p>{% endif %}
+    {% if title %}<div class="cover-title"><span>{{ title | escape }}</span></div>{% endif %}
+    {% if title_fr %}<div class="cover-title-fr"><span>{{ title_fr | escape }}</span></div>{% endif %}
+    {% if subtitle %}<p class="itu-cover-subtitle">{{ subtitle | escape }}</p>{% endif %}
+    {% if position_title %}<p>{{ position_title | escape }}</p>{% endif %}
+    {% if annex != "" %}<p>{{ annex | escape }}</p>{% endif %}
+  </div>
+  {% if cover.editorialgroup %}<p>{{ cover.editorialgroup | escape }}</p>{% endif %}
+  {% if cover.secretariat %}<p>Secretariat: {{ cover.secretariat | escape }}</p>{% endif %}
+  {% if cover.ics %}<p class="cover-ics"><strong>ICS:</strong> {{ cover.ics | escape }}</p>{% endif %}
+  {% if cover.ext.subdoctype %}<p class="cover-docsubtype">Document subtype: {{ cover.ext.subdoctype | capitalize | escape }}</p>{% endif %}
+  <div class="itu-cover-foot">
+    {% if stage %}<div class="cover-stage"><p>{{ stage | escape }}</p></div>{% endif %}
+    {% if type_line %}<p class="cover-doctype">{{ type_line | escape }}</p>{% endif %}
+  </div>
+</section>
+<hr class="cover-separator" />

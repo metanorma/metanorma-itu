@@ -155,6 +155,17 @@ module Metanorma
           nil
         end
 
+        # metanorma has this after 3.6.30. It is repeated here so that the
+        # cover also renders with the older releases the gemspec allows.
+        def cover_subdivision_name(subdivision)
+          Array(safe_attr(subdivision, :name)).each do |name|
+            text = cover_date_text(name) ||
+              Array(safe_attr(name, :content)).join
+            return text.strip unless text.strip.empty?
+          end
+          nil
+        end
+
         # "01/2019", as the native cover dates a publication
         def cover_month_year(bibdata)
           date = Array(safe_attr(bibdata, :date)).find do |d|

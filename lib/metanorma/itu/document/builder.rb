@@ -95,6 +95,16 @@ module Metanorma
 
         private
 
+        # ITU header_rows_cleanup: every header cell in a table head is
+        # centred.
+        def table(node, path)
+          result = super
+          Array(result.thead&.tr).each do |row|
+            Array(row.th).each { |cell| cell.align = "center" }
+          end
+          result
+        end
+
         def initialize_section_state
           @preface = true
           @sectiontype_seen = []
@@ -438,7 +448,13 @@ module Metanorma
 
             at = "#{path}/children/#{index}"
             if child.is_a?(CORE::Bibliography)
-              add_bibliography(@root, child, at)
+              normative = bibliography_normative?(child)
+              if parent.class.attributes.key?(:references)
+                append(parent, "references",
+                       references_section(child, at, normative: normative))
+              else
+                add_references(@root, child, at, normative: normative)
+              end
             elsif child.is_a?(CORE::SectionElement)
               append_child_section(parent, child, at, obligation)
             elsif child.is_a?(CORE::HeaderElement) && child.document_title?
@@ -863,6 +879,12 @@ module Metanorma
         end
 
         def add_references(root, node, path, normative:)
+          section = references_section(node, path, normative: normative)
+          root.bibliography ||= S::BibliographySection.new
+          append(root.bibliography, "references", section)
+        end
+
+        def references_section(node, path, normative:)
           section = S::StandardReferencesSection.new(
             id: "_#{Metanorma::Utils.random_uuid}",
             normative: normative,
@@ -878,8 +900,7 @@ module Metanorma
           references_children(section, node, path) unless
             node.is_a?(CORE::Bibliography)
           add_normative_preface(section)
-          root.bibliography ||= S::BibliographySection.new
-          append(root.bibliography, "references", section)
+          section
         end
 
         # The bibliography entries of a references node: a Bibliography
@@ -904,13 +925,18 @@ module Metanorma
         end
 
         # The ITU section_names_refs_cleanup titles references with the
-        # normref / bibliography labels.
+        # normref / bibliography labels; a custom authored title is kept.
         def references_title(node, normative)
+          title = node.respond_to?(:title) ? section_title(node).to_s.strip : ""
+          default_titles = ["", "references", "bibliography",
+                            "normative references", "informative references"]
+          unless default_titles.include?(title.downcase)
+            return title_element(title)
+          end
+
           label_key = normative ? "normref" : "bibliography"
           label = document_label(label_key, document_language)
-          return title_element(label) unless label.nil? || label.empty?
-
-          title_element(node.respond_to?(:title) ? section_title(node) : "")
+          title_element(label.to_s)
         end
 
         # Resolve every bibliography entry before the body is built: an
@@ -1460,9 +1486,11 @@ module Metanorma
               child.is_a?(CORE::InlineElement)
           end
           unless inlines.empty?
-            append(figure, "p",
-                   paragraph(node, "#{path}/p", authored: false,
-                                                children: inlines))
+            with_pseudocode do
+              append(figure, "p",
+                     paragraph(node, "#{path}/p", authored: false,
+                                                  children: inlines))
+            end
           end
           blocks.each_with_index do |child, index|
             block(figure, child, "#{path}/#{index}")

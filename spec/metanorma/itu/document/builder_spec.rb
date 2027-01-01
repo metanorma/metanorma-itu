@@ -119,7 +119,7 @@ RSpec.describe Metanorma::Itu::Document::Builder do
                    attributes: attrs)
       titles = root.bibdata.title.map { |t| [t.type, t.content] }
       expect(titles).to include(["subtitle", "(2000; 2004)"])
-      expect(root.bibdata.series.map(&:type)).to eq(%w[main alt])
+      expect(root.bibdata.series.map(&:type)).to eq(%w[main secondary])
       expect(root.bibdata.series.first.title.first.content)
         .to eq("A: ORGANIZATION OF THE WORK OF ITU-T")
       expect(root.bibdata.docidentifier.map(&:type))
@@ -292,6 +292,21 @@ RSpec.describe Metanorma::Itu::Document::Builder do
       expect(references.normative).to be false
       expect(references.title.text.join).to eq("Bibliography")
       expect(references.references.first.anchor).to eq("wto")
+    end
+
+    it "keeps a custom bibliography title" do
+      entry = core::BibliographyEntry.new(
+        anchor_name: "b-ASM", document_id: "nofetch(b-ASM)",
+        ref_text: "Blass, A. and Gurevich, Y. (2003).",
+      )
+      references_node = section(
+        "Bibliographical references (for this annex only)", [entry],
+        attrs: { "style" => "bibliography", "heading" => "Bibliography" },
+      )
+      root = build(references_node)
+      references = root.bibliography.references.find { |r| !r.normative }
+      expect(references.title.text.join)
+        .to eq("Bibliographical references (for this annex only)")
     end
 
     it "builds the ITU terms and definitions model" do
@@ -514,6 +529,31 @@ RSpec.describe Metanorma::Itu::Document::Builder do
       legal = boilerplate.legal_statement.first.subsection.first
       expect(legal.title.text.join).to eq("FOREWORD")
       expect(legal.subsection.first.title.text.join).to eq("NOTE")
+    end
+  end
+
+  describe "the ITU tables" do
+    it "centres header cells in a table head" do
+      cell = core::TableCell.new(
+        children: [core::TextContent.new(text: "A")],
+      )
+      header_row = core::TableRow.new(cells: [cell], header: true)
+      table = core::Table.new(rows: [header_row])
+      root = build(section("Scope", [table]))
+      th = scope_clause(root).tables.first.thead.tr.first.th.first
+      expect(th.align).to eq("center")
+    end
+  end
+
+  describe "the ITU term designation sources" do
+    it "serializes designation sources as source elements" do
+      terms = Metanorma::Standoc::Document::Terms
+      source = terms::TermSource.new(status: "identical",
+                                     type: "authoritative")
+      designation = terms::Designation.new(sources: [source])
+      xml = designation.to_xml
+      expect(xml).to include("<source")
+      expect(xml).not_to include("<sources")
     end
   end
 end

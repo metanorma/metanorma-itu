@@ -39,8 +39,9 @@ module Metanorma
         private
 
         # Intrinsic dimensions as whole pixels, matching the integer
-        # dimensions the legacy Word-output sizing read (ImageSize rounds
-        # SVG lengths and reports raster and EMF dimensions as integers).
+        # dimensions the legacy Word-output sizing read (the raster size
+        # reader rounds SVG lengths and reports raster and EMF dimensions
+        # as integers).
         def intrinsic_size(path)
           dimensions = Metanorma::Image.dimensions(path)
           return nil unless dimensions&.complete?

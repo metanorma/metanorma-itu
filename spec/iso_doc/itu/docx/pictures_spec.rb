@@ -30,4 +30,21 @@ RSpec.describe Metanorma::Itu::Docx::Pictures do
     expect(small.size(picture, "200", "100"))
       .to eq [100 * 9525, 50 * 9525]
   end
+
+  it "uses the picture's intrinsic size when both sides are missing" do
+    expect(pictures.size(picture, nil, nil))
+      .to eq [340 * 9525, 375 * 9525]
+  end
+
+  it "shrinks a large intrinsic picture to the page" do
+    small = described_class.new(Struct.new(:text_width).new(1500), 1500)
+    expect(small.size(picture, nil, nil))
+      .to eq [81 * 9525, 90 * 9525]
+  end
+
+  it "preserves unknown sides for a file with no readable size" do
+    missing = "/nonexistent/image.png"
+    expect(pictures.size(missing, "200", nil)).to eq [200 * 9525, nil]
+    expect(pictures.size(missing, nil, nil)).to eq [nil, nil]
+  end
 end
